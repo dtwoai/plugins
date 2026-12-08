@@ -57,7 +57,7 @@ Checkpoints:
 - After **Phase 5** (MCP servers saved) → also check off **Add MCP servers**.
 - After **Phase 10** (deploy completes) → also check off **Add policies** (this step bundles Phases 6–10: choosing/creating policies, attaching them, publishing, activating, and deploying).
 - After **Phase 11** (client connection registered) → also check off **Connect AI client**.
-- After **Phase 12**, resolve **Test policies**: if the policy test ran and confirmed enforcement, check it off — all six are now checked, so say something short marking setup as complete, then close with the Get Started guide (Phase 12 has the close). If policies were skipped back in Phase 6, leave **Test policies** unchecked (or mark it "skipped") instead — but still say that same short setup-complete close so the user isn't stranded at 5/6 with no closing moment, and repeat the pass-through reminder that nothing is enforced until a policy is attached.
+- After **Phase 12**, resolve **Test policies**: if the policy test ran and confirmed enforcement, check it off — all six are now checked, so say something short marking setup as complete, then close with the Getting Started guide (Phase 12 has the close). If policies were skipped back in Phase 6, leave **Test policies** unchecked (or mark it "skipped") instead — but still say that same short setup-complete close so the user isn't stranded at 5/6 with no closing moment, and repeat the pass-through reminder that nothing is enforced until a policy is attached.
 
 Example, with the first three steps done:
 
@@ -526,7 +526,7 @@ So a full run through the installed plugin sends `{ steps: ["testPolicies", "plu
 
 **Show progress — checkpoint 6 of 6, final one.** If the policy test ran, redraw the list with all six steps checked off. If the test was skipped, redraw it with **Test policies** left unchecked (or marked "skipped") and the other five checked. Either way, say something short marking setup as complete, because a skipped test doesn't mean setup isn't done. Then give the close below.
 
-Close by pointing them to the Get Started guide, `https://docs.dtwo.ai/docs/getting-started`, for what comes after a first gateway: signing in to Dtwo and the gateway through their own identity provider, connecting more MCP servers, and rolling the gateway out to their organization. Then tell them they can keep managing config and policies from here with the companion skills (`dtwo-gateway-config`, `dtwo-gateway-policy`, `dtwo-policy-rego`).
+Close by pointing them to the Getting Started guide, `https://docs.dtwo.ai/docs/getting-started`, for what comes after a first gateway: signing in to Dtwo and the gateway through their own identity provider, connecting more MCP servers, and rolling the gateway out to their organization. Then tell them they can keep managing config and policies from here with the companion skills (`dtwo-gateway-config`, `dtwo-gateway-policy`, `dtwo-policy-rego`).
 
 ---
 
