@@ -1,0 +1,22 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "dtwo",
+  "displayName": "Dtwo",
+  "description": "Manage Dtwo MCP gateways and their policies: configure servers and auth, write and validate Rego, deploy, and review policy decisions.",
+  "version": "1.3.9",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "Dtwo",
+    "email": "support@dtwo.ai",
+    "url": "https://dtwo.ai"
+  },
+  "homepage": "https://dtwo.ai",
+  "repository": "https://github.com/dtwoai/plugins",
+  "license": "MIT",
+  "keywords": ["mcp", "mcp-gateway", "policy-as-code", "rego", "opa", "agentic-security", "governance", "guardrails"],
+  "suggestedPrompts": [
+    "Set up my first Dtwo gateway.",
+    "Block Slack messages that contain customer email addresses.",
+    "Show the policy decisions from my gateway in the last hour."
+  ]
+}

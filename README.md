@@ -1,6 +1,6 @@
 # plugins
 
-This repo is a **Claude Code and Cursor plugin marketplace**. Today it ships one plugin — `dtwo` — which bundles the Dtwo MCP server connection and the gateway/policy/Rego skills for managing Dtwo gateways.
+This repo is a **Claude Code and Cursor plugin marketplace**, and also packages its plugin for Codex and Antigravity. Today it ships one plugin — `dtwo` — which bundles the Dtwo MCP server connection and the gateway/policy/Rego skills for managing Dtwo gateways.
 
 If you're a customer looking to install or use the plugin, jump to [`dtwo/README.md`](dtwo/README.md). The rest of this README documents the **layout and conventions** of the repo for maintainers and anyone adding another plugin to the marketplace.
 
@@ -17,14 +17,18 @@ plugins/
 │   │   └── plugin.json       # Cursor manifest (uses cursor.mcp.json)
 │   ├── .codex-plugin/
 │   │   └── plugin.json       # Codex manifest and OpenAI directory listing copy
+│   ├── .antigravity-plugin/
+│   │   └── plugin.json       # Antigravity manifest and Marketplace listing fields
 │   ├── .mcp.json             # MCP servers this plugin contributes (dtwo, HTTP + OAuth)
 │   ├── cursor.mcp.json       # Cursor's MCP connection (static OAuth client ID)
+│   ├── mcp_config.json       # Antigravity's MCP connection (signs in with CIMD)
 │   ├── assets/               # logos and icons for the OpenAI directory listing
-│   ├── skills/               # auto-discovered skills (each in its own dir with SKILL.md)
-│   │   ├── setup/SKILL.md
-│   │   ├── dtwo-gateway-config/SKILL.md
-│   │   ├── dtwo-gateway-policy/SKILL.md
-│   │   └── dtwo-policy-rego/SKILL.md
+│   ├── skills/               # auto-discovered skills: each dir has a SKILL.md and a references/ folder
+│   │   ├── setup/
+│   │   ├── dtwo-end-user-guide/
+│   │   ├── dtwo-gateway-config/
+│   │   ├── dtwo-gateway-policy/
+│   │   └── dtwo-policy-rego/
 │   └── README.md             # end-user plugin docs
 └── README.md                 # this file
 ```
@@ -119,7 +123,7 @@ Node 17+ is available.
 
 ## Releases
 
-Installs are **version-gated**: `/plugin update` and fresh installs only pick up changes when the version number changes. So **any change to distributed plugin content (a `SKILL.md`, `.mcp.json`, etc.) must bump the `version`** in the plugin manifests (`<plugin>/.claude-plugin/plugin.json`, plus `dtwo/.cursor-plugin/plugin.json` and `dtwo/.codex-plugin/plugin.json`; the `skill-harness` tests fail if they differ). The version lives only there — don't add one to the marketplace entry, since Claude Code always prefers the `plugin.json` value and a stale marketplace copy would silently mask it. Changes to non-distributed paths only (`skill-harness/`, `scripts/`, docs, CI) don't need a bump. Tag the release commit (e.g. `dtwo-v0.2.0`) so customers can pin to a specific version when needed. See [`CLAUDE.md`](CLAUDE.md) for the agent-facing version of this rule.
+Installs are **version-gated**: `/plugin update` and fresh installs only pick up changes when the version number changes. So **any change to distributed plugin content (a `SKILL.md`, `.mcp.json`, etc.) must bump the `version`** in the plugin manifests (`<plugin>/.claude-plugin/plugin.json`, plus `dtwo/.cursor-plugin/plugin.json`, `dtwo/.codex-plugin/plugin.json` and `dtwo/.antigravity-plugin/plugin.json`; the `skill-harness` tests fail if they differ). The version lives only there — don't add one to the marketplace entry, since Claude Code always prefers the `plugin.json` value and a stale marketplace copy would silently mask it. Changes to non-distributed paths only (`skill-harness/`, `scripts/`, docs, CI) don't need a bump. Tag the release commit (e.g. `dtwo-v0.2.0`) so customers can pin to a specific version when needed. See [`CLAUDE.md`](CLAUDE.md) for the agent-facing version of this rule.
 
 ## Local development
 
@@ -141,7 +145,7 @@ When you're done, `/plugin uninstall dtwo@dtwo` and `/plugin marketplace remove 
 
 ## Cursor packaging and validation
 
-`.cursor-plugin/marketplace.json` points to the existing `dtwo/` plugin. Its Cursor manifest uses the shared `skills/` directory and references `cursor.mcp.json`; Claude continues to use `.mcp.json`. Keep the Claude, Cursor, and Codex manifest versions in sync when distributed content changes. No skills are duplicated.
+`.cursor-plugin/marketplace.json` points to the existing `dtwo/` plugin. Its Cursor manifest uses the shared `skills/` directory and references `cursor.mcp.json`; Claude continues to use `.mcp.json`. Keep the Claude, Cursor, Codex, and Antigravity manifest versions in sync when distributed content changes. No skills are duplicated.
 
 Run `pnpm test` from `skill-harness/` to validate packaging and the offline skill checks. Follow the [desktop installation steps](dtwo/README.md#cursor-desktop) for runtime validation. A public marketplace listing requires review through [Cursor's submission page](https://cursor.com/marketplace/publish); adding a manifest does not publish it.
 
@@ -164,3 +168,17 @@ node scripts/build-openai-plugin.mjs --check
 The script checks OpenAI's field limits, that the URLs use `https://`, that the assets exist and are square, and that `name`, `version`, and `description` match the Claude manifest. It also scans the package for internal hostnames. The ZIP contains `.codex-plugin/plugin.json`, `.mcp.json`, `skills/`, and `assets/`, and nothing else. Two builds of the same tree are byte-identical; the script prints the SHA-256 so you can compare. It needs the `zip` command, and `dist/` is gitignored. The `skill-harness` suite runs `--check` and a double build, so `pnpm test` covers both.
 
 The review test cases, the demo video link, and the publication settings (countries, release notes) live in the manifest under `extensions.com.openai`, because OpenAI reads test cases only from the package. The script checks there are exactly five positive and three negative cases with their required fields.
+
+## Antigravity package
+
+Antigravity reads `dtwo/.antigravity-plugin/plugin.json`, which takes precedence over any root `plugin.json`, and loads MCP servers only from `dtwo/mcp_config.json`. It ignores `.mcp.json`, so the `dtwo` server is declared in both files with the same URL. `mcp_config.json` has no `oauth.clientId`: Antigravity would use a declared client ID before CIMD, and the management MCP signs Antigravity in through Google's client ID metadata document. Antigravity's Remote Agents don't use CIMD and aren't supported.
+
+Antigravity loads only the first 24,000 bytes of a `SKILL.md` body and reads files in pieces of 800 lines or 45 KiB, so each skill keeps its core steps in `SKILL.md` and the detail in `references/`. The `skill-harness` suite checks those limits.
+
+Validate the package with the Antigravity CLI from the repo root:
+
+```bash
+agy plugin validate dtwo
+```
+
+It should report no errors, and only one warning: `.mcp.json` is never loaded, because that file is Claude's. `--strict` turns that warning into a failure, so don't use it here. The manifest carries the fields the Antigravity Marketplace requires (`name`, `displayName`, `description`, `version`, `logo`, `author` and up to three `suggestedPrompts`). A Marketplace listing goes through Google's partner intake form; adding the manifest does not publish it.

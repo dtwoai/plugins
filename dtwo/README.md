@@ -1,4 +1,4 @@
-# Dtwo plugin for Claude Code and Cursor
+# Dtwo plugin for Claude Code, Cursor and Antigravity
 
 A plugin that bundles the Dtwo MCP server connection together with skills for managing Dtwo gateways, policies, and Rego — including a guided first-time setup skill you invoke as `/dtwo:setup`.
 
@@ -43,9 +43,23 @@ The static client's allowed redirect URI must include `http://localhost:8787/cal
 
 See [Cursor's plugin installation documentation](https://cursor.com/docs/plugins) and [static OAuth configuration](https://cursor.com/docs/mcp).
 
+## Antigravity
+
+Antigravity loads the same skills through `.antigravity-plugin/plugin.json`, with its own `mcp_config.json` connection. Install it from the CLI:
+
+```bash
+agy plugin install https://github.com/dtwoai/plugins/tree/main/dtwo
+```
+
+Then open `/plugin`, expand `dtwo` under **Installed** and choose **Sign in**. Your browser opens to sign in to Dtwo. Antigravity identifies itself with its own client ID metadata document, so no client ID or secret is configured.
+
+Sign-in works in the Antigravity App, the CLI and the IDE (2.6.0 or later). Remote Agents can't sign in to Dtwo.
+
+To check the plugin before installing it, run `agy plugin validate dtwo` from a clone of this repository.
+
 ## First step: `/dtwo:setup`
 
-New to Dtwo? Run `/dtwo:setup` (the guided setup skill). It walks you through standing up your first gateway end to end — creating it, choosing where it runs, configuring authentication, adding the MCP servers you want behind it, attaching starter policies, deploying, and printing ready-to-paste instructions for connecting Claude Code or Cursor. It's conversational and confirms before anything goes live.
+New to Dtwo? Run `/dtwo:setup` (the guided setup skill). It walks you through standing up your first gateway end to end — creating it, choosing where it runs, configuring authentication, adding the MCP servers you want behind it, attaching starter policies, deploying, and printing ready-to-paste instructions for connecting Claude Code or Cursor. In Cursor or Antigravity, ask for the Dtwo setup skill instead of typing the command. It's conversational and confirms before anything goes live.
 
 Already have a gateway and just want to make a change? Skip setup and ask directly — the skills below load on demand for focused edits.
 
@@ -72,7 +86,7 @@ Install the plugin through Claude Desktop's plugin settings. The management MCP 
 | `dtwo-policy-rego`    | Authoring, modifying, explaining, or debugging Rego policy code for the Dtwo Gateway, including marker writer/reader policies.  |
 | `dtwo-end-user-guide`  | Producing a short PDF to forward to your end users — what an existing gateway connects to, and how they set up their own AI client. |
 
-The skills load each other on demand via Claude Code's `Skill` tool — most real tasks pull in two or three together.
+The skills load each other on demand — most real tasks pull in two or three together. Each skill keeps its core steps in `SKILL.md` and reads the files in its `references/` folder when a step needs them.
 
 ## Troubleshooting
 

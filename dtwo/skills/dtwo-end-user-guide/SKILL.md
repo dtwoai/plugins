@@ -102,6 +102,14 @@ Write the HTML to a temporary directory, render it, and save the PDF where the u
 working directory by default, or `/mnt/user-data/outputs/` when running in Cowork. Name the file after the
 client (`dtwo-claude-desktop-onboarding.pdf`) so someone holding several can tell them apart.
 
+Before you write any HTML, read [`references/html-template.md`](references/html-template.md) and start from that
+template. Fill its placeholders from the sections below: page structure, headline, opening paragraph, setup steps,
+system descriptions and example asks.
+
+Before you render, read [`references/page-length.md`](references/page-length.md) and follow it for every document,
+not only long ones. It sets the type floors and the card grid for the gateway's server count, the CSS switch for a
+second page, and how to render and check every page before you deliver.
+
 Fetch the Dtwo mark and recolour it for the dark masthead:
 
 ```bash
@@ -136,7 +144,7 @@ coloured accent bar in the template. Never hand-draw a brand logo.
 
 ## Page structure
 
-Letter width, four zones in this order. One page is the target, not a constraint — see **Page length**:
+Letter width, four zones in this order. One page is the target, not a constraint — see [`references/page-length.md`](references/page-length.md):
 
 1. **Masthead** (dark navy) — Dtwo mark + wordmark, "Getting started" tag, two-line headline naming the client,
    and a two-sentence opening.
@@ -274,8 +282,8 @@ compactness every time.
 - Keep `white-space: pre-wrap` on the code block so the indentation survives and long URLs still wrap.
 - Never break a shell command across lines without a trailing `\\`. A wrapped command that looks like two
   commands is worse than one that overflows.
-- If an indented block makes the page too tall, that is a page-length decision (below), not a reason to
-  reformat the code.
+- If an indented block makes the page too tall, that is a page-length decision (see
+  [`references/page-length.md`](references/page-length.md)), not a reason to reformat the code.
 
 ## System descriptions
 
@@ -312,192 +320,6 @@ only one server, drop the captions and write three single-system asks instead.
 Match the examples to what the gateway actually holds: a CRM-and-notes gateway earns call-logging and
 follow-up examples; an issues-and-chat gateway earns release-status and bug-filing ones. Generic sales examples
 on an engineering gateway are the fastest way to make the page feel untrue.
-
-## HTML template
-
-```html
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>{TITLE}</title>
-<style>
-  @page { size: Letter; margin: 0; }
-  :root{ --ink:#081B2E; --blue:#02329F; --blue2:#344FA0; --coral:#EA5D4C;
-    --mist:#EDF0F5; --muted:#5A6B7E; --line:#DCE2EA; }
-  *{ box-sizing:border-box; margin:0; padding:0; }
-  html,body{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-  body{ font-family:"Carlito","Liberation Sans","Helvetica Neue",Arial,sans-serif; color:var(--ink); font-size:10pt; line-height:1.45; }
-  .page{ width:8.5in; height:11in; position:relative; overflow:hidden; background:#fff; }
-  .mast{ background:var(--ink); color:#fff; padding:.4in .68in .34in; position:relative; }
-  .rule-top{ position:absolute; top:0; left:0; right:0; height:6px;
-    background:linear-gradient(90deg,var(--blue) 0%,var(--blue2) 45%,var(--coral) 100%); }
-  .mast-head{ display:flex; justify-content:space-between; align-items:baseline; }
-  .lockup{ display:flex; align-items:center; gap:12px; }
-  .lockup img{ width:33px; height:35px; display:block; }
-  .wordmark{ font-size:13pt; font-weight:700; letter-spacing:.15em; text-transform:uppercase; }
-  .wordmark span{ color:var(--coral); }
-  .mast-head .tag{ font-size:8pt; letter-spacing:.2em; text-transform:uppercase; color:#8FA6C4; font-weight:700; }
-  h1{ margin-top:.16in; font-size:29pt; line-height:1.05; letter-spacing:-.025em; font-weight:700; }
-  h1 .accent{ color:#9FC0FF; }
-  .mast p{ margin-top:.13in; font-size:10.8pt; line-height:1.5; color:#C3D3E6; max-width:6.6in; }
-  .body{ padding:.34in .68in 0; }
-  .sec{ margin-top:.32in; } .sec:first-child{ margin-top:0; }
-  .kicker{ font-size:8pt; letter-spacing:.2em; text-transform:uppercase; color:var(--blue);
-    font-weight:700; display:flex; align-items:center; gap:10px; }
-  .kicker::after{ content:""; flex:1; height:1px; background:var(--line); }
-  .systems{ display:flex; flex-wrap:wrap; gap:13px; margin-top:.22in; }
-  .sys{ flex:1; border:1px solid var(--line); border-radius:11px; padding:15px 14px 16px; }
-  .sys .bar{ width:30px; height:4px; border-radius:2px; }
-  .sys h3{ font-size:11.5pt; margin-top:11px; letter-spacing:-.01em; }
-  .sys .role{ font-size:8.4pt; color:var(--blue); text-transform:uppercase; letter-spacing:.08em; font-weight:700; margin-top:2px; }
-  .sys p{ font-size:9pt; color:var(--muted); margin-top:8px; line-height:1.5; }
-  .steps{ display:flex; gap:13px; margin-top:.22in; }
-  .step{ flex:1; background:var(--mist); border-radius:11px; padding:15px 14px 16px; }
-  .step .n{ width:23px; height:23px; border-radius:50%; background:var(--ink); color:#fff;
-    display:flex; align-items:center; justify-content:center; font-size:9.5pt; font-weight:700; }
-  .step h3{ font-size:11pt; margin-top:10px; }
-  .step p{ font-size:9pt; color:var(--muted); margin-top:6px; line-height:1.5; }
-  .step p strong{ color:var(--ink); font-weight:700; }
-  .step code{ font-family:"Liberation Mono",Menlo,Consolas,monospace; font-size:8.1pt; color:var(--blue);
-    background:#fff; border:1px solid #D6E1F7; padding:6px 8px; border-radius:5px;
-    display:block; margin-top:8px; overflow-wrap:break-word; line-height:1.5;
-    white-space:pre-wrap; }  /* pre-wrap keeps JSON indentation and still wraps long URLs */
-  .urlbar{ margin-top:.14in; display:flex; align-items:center; gap:14px;
-    border:1px solid #D6E1F7; background:#F4F7FD; border-radius:9px; padding:11px 15px; }
-  .urlbar .lbl{ font-size:8pt; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:700; white-space:nowrap; }
-  .urlbar .val{ font-family:"Liberation Mono",Menlo,Consolas,monospace; font-size:10pt; color:var(--blue); font-weight:700; }
-  .note{ font-size:8.5pt; color:var(--muted); margin-top:9px; line-height:1.45; }
-  .ex{ display:flex; gap:14px; margin-top:.22in; }
-  .exq{ flex:1; border-left:3px solid var(--coral); padding:2px 0 2px 12px; }
-  .exq p{ font-size:9.4pt; line-height:1.48; }
-  .exq .m{ font-size:7.9pt; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-top:6px; }
-  .foot{ position:absolute; left:.68in; right:.68in; bottom:.34in; border-top:1px solid var(--line);
-    padding-top:10px; display:flex; font-size:8.5pt; color:#93A3B5; }
-  .foot .right{ display:flex; align-items:center; gap:8px; }
-  .foot .right img{ width:15px; height:16px; display:block; opacity:.85; }
-  .foot a{ color:var(--blue); text-decoration:none; font-weight:700; }
-</style></head>
-<body><section class="page">
-  <div class="mast">
-    <div class="rule-top"></div>
-    <div class="mast-head">
-      <div class="lockup"><img src="{LOGO_WHITE}" alt="Dtwo"><div class="wordmark">Dtwo<span>.</span></div></div>
-      <div class="tag">Getting started</div>
-    </div>
-    <h1>Give {CLIENT}<br><span class="accent">secure access to your work tools.</span></h1>
-    <p>{OPENING}</p>
-  </div>
-  <div class="body">
-    <div class="sec">
-      <div class="kicker">What's in the package</div>
-      <div class="systems">{SYSTEM_CARDS}</div>
-    </div>
-    <div class="sec">
-      <div class="kicker">Setup instructions</div>
-      <div class="steps">{STEP_CARDS}</div>
-      {URL_BAR}
-      {NOTE}
-    </div>
-    <div class="sec">
-      <div class="kicker">How to use it</div>
-      <div class="ex">{EXAMPLES}</div>
-    </div>
-  </div>
-  <div class="foot"><span class="right"><img src="{LOGO_BLUE}" alt=""><a href="https://docs.dtwo.ai">docs.dtwo.ai</a></span></div>
-</section></body></html>
-```
-
-Set the `<title>` to the client-specific headline. If `pikepdf` or `exiftool` is available, set the PDF metadata
-title to match; skip it silently if neither is installed.
-
-## Page length
-
-**One page is the target, not a rule.** A gateway with four or five systems fits comfortably. A gateway with
-ten does not, and squeezing it in produces a document nobody can read. When the content does not fit, let it
-run to a second page.
-
-### Type floors — never go below these to save a page
-
-| element | minimum |
-|---|---|
-| headline | 24pt |
-| opening paragraph | 10pt |
-| card description | 8.5pt |
-| step body | 8.5pt |
-| example ask | 8.5pt |
-| code block | 8pt |
-
-Trimming spacing is fine. Going under these sizes is not. If it still doesn't fit, add the page.
-
-### Card grid by server count
-
-| systems | layout | expect |
-|---|---|---|
-| 1–4 | one row, `flex:1` each | one page |
-| 5–8 | wrap to rows of four, `flex:0 0 calc(25% - 10px)` | one page, tight |
-| 9+ | rows of four, same as above | two pages |
-
-`.systems` already carries `flex-wrap:wrap` in the template, so wrapping only needs the per-card `flex` basis
-above. With four or fewer, leave `flex:1` and they fill the row.
-
-### Going to two pages
-
-The single-page template pins the page to `11in` with `overflow:hidden` and absolutely positions the footer,
-so a second page's content is silently **clipped**, not flowed. Switch these before rendering anything longer:
-
-```css
-.page{
-  width:8.5in;
-  min-height:11in;   /* was: height:11in */
-  height:auto;
-  overflow:visible;  /* was: hidden — this is what clips page 2 */
-}
-.foot{
-  position:static;   /* was: absolute with bottom:.34in */
-  margin:.5in .68in .34in;
-}
-.sys, .step, .exq{ break-inside:avoid; }
-.sec{ break-inside:avoid; }
-```
-
-Put the break between **What's in the package** and **Setup instructions**, so the masthead and the system
-cards carry page one and the steps start clean on page two. Never split a row of cards, a row of steps, or a
-single step across the break. Force it with `break-before:page` on the setup section if the natural break
-lands badly.
-
-The footer flows to the end of the last page. That is correct — it is a sign-off, not a running footer.
-
-### Always look at the result
-
-Render to PNG and Read every page. Prefer poppler, which shows the PDF exactly as printed:
-
-```bash
-pdftoppm -png -r 90 guide.pdf op        # one op-N.png per page
-```
-
-If `pdftoppm` is not installed, fall back to the Chrome you already found — don't ask the user to install
-anything:
-
-```bash
-"$CHROME" --headless --no-sandbox --disable-gpu --hide-scrollbars \
-  --window-size=816,1056 --screenshot=op.png "file://$PWD/guide.html"
-```
-
-`816×1056` is one Letter page at 96 dpi. For a two-page document use `--window-size=816,2112`. The screenshot
-renders screen layout, not print, so it catches clipping, overflow and footer collisions but does **not** show
-where the print page break falls — on a two-page document, also confirm the PDF has two pages
-(`grep -ao '/Count [0-9]*' guide.pdf | awk '{print $2}' | sort -n | tail -1` prints the page count) and tell the user the break
-position was checked from the CSS rather than the rendered PDF.
-
-Confirm: nothing clipped at a page edge, no card or step orphaned alone at the top of page two, no text
-colliding with the footer, and page one not left half empty by a premature break.
-
-If the result is one page with a lot of empty space at the bottom, push `.sec` margin-top, `.body`
-padding-top, and card padding up until the content fills it. Starting points for the common shapes:
-
-| cards / steps | `.sec` margin-top | `.body` padding-top | card padding |
-|---|---|---|---|
-| 4 cards, 4 steps | `.28in` | `.3in` | `14px 13px 15px` |
-| 4 cards, 3 steps | `.36in` | `.36in` | `15px 13px 16px` |
-| 3 cards, 3 steps | `.42in` | `.4in` | `17px 16px 18px` |
 
 ## Before delivering
 

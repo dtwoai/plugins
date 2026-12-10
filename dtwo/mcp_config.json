@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "dtwo": {
+      "serverUrl": "https://mcp.us1.prod.dtwo.ai/mcp"
+    }
+  }
+}
