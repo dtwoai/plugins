@@ -14,11 +14,11 @@ plugins/
 │   ├── .claude-plugin/
 │   │   └── plugin.json       # plugin manifest (name, version, metadata)
 │   ├── .cursor-plugin/
-│   │   └── plugin.json       # Cursor manifest (uses cursor.mcp.json)
+│   │   └── plugin.json       # Cursor manifest (uses cursor-mcp.json)
 │   ├── .codex-plugin/
 │   │   └── plugin.json       # Codex manifest and OpenAI directory listing copy
 │   ├── .mcp.json             # MCP servers this plugin contributes (dtwo, HTTP + OAuth)
-│   ├── cursor.mcp.json       # Cursor's MCP connection (static OAuth client ID)
+│   ├── cursor-mcp.json       # Cursor's MCP connection (static OAuth client ID)
 │   ├── assets/               # logos and icons for the OpenAI directory listing
 │   ├── skills/               # auto-discovered skills (each in its own dir with SKILL.md)
 │   │   ├── setup/SKILL.md
@@ -141,7 +141,7 @@ When you're done, `/plugin uninstall dtwo@dtwo` and `/plugin marketplace remove 
 
 ## Cursor packaging and validation
 
-`.cursor-plugin/marketplace.json` points to the existing `dtwo/` plugin. Its Cursor manifest uses the shared `skills/` directory and references `cursor.mcp.json`; Claude continues to use `.mcp.json`. Keep the Claude, Cursor, and Codex manifest versions in sync when distributed content changes. No skills are duplicated.
+`.cursor-plugin/marketplace.json` points to the existing `dtwo/` plugin. Its Cursor manifest uses the shared `skills/` directory and references `cursor-mcp.json`; Claude continues to use `.mcp.json`. Keep the Claude, Cursor, and Codex manifest versions in sync when distributed content changes. No skills are duplicated.
 
 Run `pnpm test` from `skill-harness/` to validate packaging and the offline skill checks. Follow the [desktop installation steps](dtwo/README.md#cursor-desktop) for runtime validation. A public marketplace listing requires review through [Cursor's submission page](https://cursor.com/marketplace/publish); adding a manifest does not publish it.
 

@@ -105,8 +105,8 @@ client (`dtwo-claude-desktop-onboarding.pdf`) so someone holding several can tel
 Fetch the Dtwo mark and recolour it for the dark masthead:
 
 ```bash
-curl -sS -L https://www.dtwo.ai/favicon.svg -o logo.svg
-sed 's/fill="#02329F"/fill="#FFFFFF"/g' logo.svg > logo-white.svg
+curl -sS -L https://www.dtwo.ai/favicon.svg -o dtwo-mark.svg
+sed 's/fill="#02329F"/fill="#FFFFFF"/g' dtwo-mark.svg > dtwo-mark-white.svg
 # embed both as data:image/svg+xml;base64,<...> in the HTML
 ```
 
