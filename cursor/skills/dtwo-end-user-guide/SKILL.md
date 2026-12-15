@@ -483,6 +483,8 @@ anything:
   --window-size=816,1056 --screenshot=op.png "file:///ABSOLUTE/PATH/guide.html"
 ```
 
+Replace `/ABSOLUTE/PATH` with the full path of the directory that holds `guide.html`.
+
 `816×1056` is one Letter page at 96 dpi. For a two-page document use `--window-size=816,2112`. The screenshot
 renders screen layout, not print, so it catches clipping, overflow and footer collisions but does **not** show
 where the print page break falls — on a two-page document, also confirm the PDF has two pages

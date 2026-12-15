@@ -19,7 +19,7 @@
  */
 
 import { cpSync, existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -71,7 +71,7 @@ if (args.includes('--check')) {
     rmSync(target, { recursive: true, force: true });
     cpSync(join(SOURCE, entry), target, {
       recursive: true,
-      filter: src => !IGNORED.has(relative(SOURCE, src).split('/').pop()),
+      filter: src => !IGNORED.has(basename(src)),
     });
   }
   console.log('Copied dtwo/skills and dtwo/assets/logo.svg into cursor/.');
