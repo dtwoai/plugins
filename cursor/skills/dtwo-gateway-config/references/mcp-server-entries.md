@@ -20,7 +20,7 @@ Supported authentication types:
 | `oauth` | `grant_type`, `scopes`, plus either `issuer` (for DCR) or `client_id` + `client_secret` + `token_url`. Optional: `authorization_url`, `redirect_uri`, `pkce_enabled`, `extra_authorize_params`, `scope_param_name`, `scope_separator`, `token_response_path`, `token_lifetime_seconds`, `oauth_quirks` |
 | `cert` | `ca_cert` (PEM) |
 
-**Secret-typed fields** (any field with `secret: true` in the schema: `token`, `password`, `client_secret`, `authheaders.headers[].value`, `query_param.param_value`) must never carry inferred or literal credentials. Put a Vault reference there instead, as described in Secrets and the Vault.
+**Secret-typed fields** (any field with `secret: true` in the schema: `token`, `password`, `client_secret`, `authheaders.headers[].value`, `query_param.param_value`) must never carry inferred or literal credentials. Put a Vault reference there instead, as described in Secrets and the Vault (`references/vault-secrets.md`).
 
 ### MCP Server Example
 
@@ -54,7 +54,7 @@ The Dtwo docs have a setup guide for many MCP servers. Each one covers the vendo
 
 The guides are written for someone pasting YAML into the Hub, so their placeholders are not config values, and the rules in this skill win where they differ:
 
-- A client secret, API key, or token (`"<CLIENT_SECRET>"`, `"<ACCESS_TOKEN>"` and the like) becomes a Vault reference that is the whole field value, such as `client_secret: <<HUBSPOT_CLIENT_SECRET>>`. The user enters the value through the Hub link (see Secrets and the Vault), never in the chat.
+- A client secret, API key, or token (`"<CLIENT_SECRET>"`, `"<ACCESS_TOKEN>"` and the like) becomes a Vault reference that is the whole field value, such as `client_secret: <<HUBSPOT_CLIENT_SECRET>>`. The user enters the value through the Hub link (see Secrets and the Vault in `references/vault-secrets.md`), never in the chat.
 - A client ID isn't secret, so ask the user for it once they've created the app. Never save a draft with any of the guide's `<…>` placeholders left in it: they deploy as literal text.
 - Validate before saving, as always. If the validator rejects a field the guide uses, the validator is right; fix the entry and tell the user what changed.
 

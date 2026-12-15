@@ -269,7 +269,7 @@ Required-ness here is *within the variant*: the field must appear when that `typ
 
 #### Secret-typed fields: must hold a Vault reference, never a literal
 
-Every field marked `secret: true` in the artifact. Put a Vault reference there (`<<NAME>>`, with no `|` fallback), never an inferred or literal credential. See Secrets and the Vault for how the user adds the value.
+Every field marked `secret: true` in the artifact. Put a Vault reference there (`<<NAME>>`, with no `|` fallback), never an inferred or literal credential. See Secrets and the Vault (`references/vault-secrets.md`) for how the user adds the value.
 
 | Path |
 |---|

@@ -20,11 +20,11 @@ If you add a second plugin to the marketplace later, the same rule applies: vers
 
 ## Keep `SKILL.md` short and point to `references/`
 
-Every client we ship to (Claude Code and Cowork, Codex, Grok Build, Antigravity) loads a skill's `SKILL.md` when the skill is used, and reads files in its `references/` folder only when `SKILL.md` tells it to. Keep the core steps in `SKILL.md` and move detail into `references/`.
+Every client we ship to (Claude Code and Cowork, Codex, Cursor (now Grok Build), Antigravity) loads a skill's `SKILL.md` when the skill is used, and reads files in its `references/` folder only when `SKILL.md` tells it to. Keep the core steps in `SKILL.md` and move detail into `references/`.
 
 - Keep each `SKILL.md` body under 24,000 bytes, Antigravity's limit, and each reference file under 800 lines and 45 KB, the most Antigravity reads at once. `antigravityPlugin.test.ts` checks both.
 - Link each reference file by its path relative to the skill folder, with a line that says when to read it, for example "Before writing a marker policy, read [`references/markers.md`](references/markers.md)." No client reads a reference file unless a line like that sends it there.
-- Link reference files only from `SKILL.md`, never from another reference file.
+- Link reference files only from `SKILL.md`, never from another reference file. `skillReferences.test.ts` checks that every reference file is linked from its `SKILL.md` and that no reference file links another.
 
 The `dtwo-gateway-config` skill's schema digest (between `<!-- BEGIN SCHEMA DIGEST -->` / `<!-- END SCHEMA DIGEST -->` in `references/schema-digest.md`) is **generated** from `dtwo/skills/dtwo-gateway-config/schema-reference.json` — do not hand-edit it. Regenerate with `node scripts/generate-schema-digest.mjs`; `--check` fails if it's stale, and the `skill-harness` suite runs exactly that. CI enforces it too: the workflow runs `--check` as its first step, then the suite. The vendored schema is a verbatim copy of the artifact the product repo's schema generator emits; refresh it by copying, never by editing in place.
 
