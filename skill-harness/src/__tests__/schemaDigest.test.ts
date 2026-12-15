@@ -5,8 +5,9 @@
  * exited 1 on a stale digest — but no test, hook, or CI job invoked it, so a
  * refresh of `schema-reference.json` that dropped seven user-facing fields
  * left the whole suite green. This file makes `pnpm test` the thing that runs
- * it, and re-asserts coverage against the *committed* SKILL.md so the gate
- * still holds if someone edits the generator's renderers.
+ * it, and re-asserts coverage against the *committed* digest file
+ * (`references/schema-digest.md`) so the gate still holds if someone edits
+ * the generator's renderers.
  */
 
 import assert from 'node:assert/strict';
@@ -34,7 +35,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 // skill-harness/src/__tests__ → skill-harness/src → skill-harness → repo root
 const REPO_ROOT = resolve(HERE, '../../..');
 const GENERATOR = resolve(REPO_ROOT, 'scripts/generate-schema-digest.mjs');
-const SKILL_MD = resolve(REPO_ROOT, 'dtwo/skills/dtwo-gateway-config/SKILL.md');
+const DIGEST_MD = resolve(REPO_ROOT, 'dtwo/skills/dtwo-gateway-config/references/schema-digest.md');
 
 const BEGIN_MARKER = '<!-- BEGIN SCHEMA DIGEST';
 const END_MARKER = '<!-- END SCHEMA DIGEST -->';
@@ -47,11 +48,11 @@ function tickQuotes(s: string): string {
 }
 
 function digestRegion(): string {
-  const body = readFileSync(SKILL_MD, 'utf8');
+  const body = readFileSync(DIGEST_MD, 'utf8');
   const begin = body.indexOf(BEGIN_MARKER);
   const end = body.indexOf(END_MARKER);
-  assert.ok(begin !== -1, 'SKILL.md has no BEGIN SCHEMA DIGEST marker');
-  assert.ok(end > begin, 'SKILL.md has no END SCHEMA DIGEST marker after the BEGIN marker');
+  assert.ok(begin !== -1, 'schema-digest.md has no BEGIN SCHEMA DIGEST marker');
+  assert.ok(end > begin, 'schema-digest.md has no END SCHEMA DIGEST marker after the BEGIN marker');
   return body.slice(begin, end + END_MARKER.length);
 }
 
@@ -112,7 +113,7 @@ describe('schemaDigest', () => {
   });
 
   it('renders every reserved advanced key', () => {
-    // Same committed-SKILL.md philosophy as the checks around it: deleting
+    // Same committed-digest-file philosophy as the checks around it: deleting
     // renderReservedKeys from the generator and regenerating keeps `--check`
     // green (the digest is self-consistent with the mutated generator), so
     // only an assertion keyed on the artifact's own reservedKeys catches it.
@@ -169,7 +170,7 @@ describe('schemaDigest', () => {
     const probeDir = mkdtempSync(join(tmpdir(), 'schema-digest-probe-'));
     try {
       const probeSchema = join(probeDir, 'schema-reference.json');
-      const probeSkill = join(probeDir, 'SKILL.md');
+      const probeDigest = join(probeDir, 'schema-digest.md');
 
       const mutated = structuredClone(artifact);
       let planted = false;
@@ -183,12 +184,12 @@ describe('schemaDigest', () => {
       }
       assert.ok(planted, 'probe setup: no user-audience field with a targetKind to mutate');
       writeFileSync(probeSchema, JSON.stringify(mutated, null, 2));
-      copyFileSync(SKILL_MD, probeSkill);
+      copyFileSync(DIGEST_MD, probeDigest);
 
       let status: number | null = null;
       let stderr = '';
       try {
-        execFileSync(process.execPath, [GENERATOR, `--schema=${probeSchema}`, `--skill=${probeSkill}`], {
+        execFileSync(process.execPath, [GENERATOR, `--schema=${probeSchema}`, `--skill=${probeDigest}`], {
           cwd: REPO_ROOT,
           encoding: 'utf8',
         });
@@ -200,10 +201,10 @@ describe('schemaDigest', () => {
       assert.notEqual(status, 0, 'generator exited 0 on an undocumented targetKind');
       assert.match(stderr, /Unknown targetKind/);
       assert.match(stderr, /brandNewKind/);
-      // And it must not have written a stub into the probe SKILL.md.
+      // And it must not have written a stub into the probe digest file.
       assert.ok(
-        !readFileSync(probeSkill, 'utf8').includes('brandNewKind'),
-        'generator wrote an undocumented targetKind into SKILL.md',
+        !readFileSync(probeDigest, 'utf8').includes('brandNewKind'),
+        'generator wrote an undocumented targetKind into the digest file',
       );
     } finally {
       rmSync(probeDir, { recursive: true, force: true });
@@ -211,7 +212,7 @@ describe('schemaDigest', () => {
   });
 
   it('renders the `(gateway)` default marker for every gateway-defaulted field', () => {
-    // Re-asserted against the COMMITTED SKILL.md, like every check in this
+    // Re-asserted against the COMMITTED digest file, like every check in this
     // file: deleting defaultCell's gatewayDefault branch in the generator and
     // regenerating would leave `--check` green (the digest is self-consistent
     // with the mutated generator), so only a test keyed on the artifact's own
