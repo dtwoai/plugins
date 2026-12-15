@@ -13,14 +13,11 @@ plugins/
 ├── dtwo/                     # the dtwo plugin
 │   ├── .claude-plugin/
 │   │   └── plugin.json       # plugin manifest (name, version, metadata)
-│   ├── .cursor-plugin/
-│   │   └── plugin.json       # Cursor manifest (uses cursor.mcp.json)
 │   ├── .codex-plugin/
 │   │   └── plugin.json       # Codex manifest and OpenAI directory listing copy
 │   ├── .antigravity-plugin/
 │   │   └── plugin.json       # Antigravity manifest and Marketplace listing fields
 │   ├── .mcp.json             # MCP servers this plugin contributes (dtwo, HTTP + OAuth)
-│   ├── cursor.mcp.json       # Cursor's MCP connection (static OAuth client ID)
 │   ├── mcp_config.json       # Antigravity's MCP connection (signs in with CIMD)
 │   ├── assets/               # logos and icons for the OpenAI directory listing
 │   ├── skills/               # auto-discovered skills: each dir has a SKILL.md and a references/ folder
@@ -30,6 +27,12 @@ plugins/
 │   │   ├── dtwo-gateway-policy/
 │   │   └── dtwo-policy-rego/
 │   └── README.md             # end-user plugin docs
+├── cursor/                   # the Cursor package of the dtwo plugin
+│   ├── .cursor-plugin/
+│   │   └── plugin.json       # Cursor manifest
+│   ├── mcp.json              # Cursor's MCP connection (static OAuth client ID)
+│   ├── assets/logo.svg       # generated copy of dtwo/assets/logo.svg
+│   └── skills/               # generated copy of dtwo/skills (do not edit)
 └── README.md                 # this file
 ```
 
@@ -123,7 +126,7 @@ Node 17+ is available.
 
 ## Releases
 
-Installs are **version-gated**: `/plugin update` and fresh installs only pick up changes when the version number changes. So **any change to distributed plugin content (a `SKILL.md`, `.mcp.json`, etc.) must bump the `version`** in the plugin manifests (`<plugin>/.claude-plugin/plugin.json`, plus `dtwo/.cursor-plugin/plugin.json`, `dtwo/.codex-plugin/plugin.json` and `dtwo/.antigravity-plugin/plugin.json`; the `skill-harness` tests fail if they differ). The version lives only there — don't add one to the marketplace entry, since Claude Code always prefers the `plugin.json` value and a stale marketplace copy would silently mask it. Changes to non-distributed paths only (`skill-harness/`, `scripts/`, docs, CI) don't need a bump. Tag the release commit (e.g. `dtwo-v0.2.0`) so customers can pin to a specific version when needed. See [`CLAUDE.md`](CLAUDE.md) for the agent-facing version of this rule.
+Installs are **version-gated**: `/plugin update` and fresh installs only pick up changes when the version number changes. So **any change to distributed plugin content (a `SKILL.md`, `.mcp.json`, etc.) must bump the `version`** in the plugin manifests (`<plugin>/.claude-plugin/plugin.json`, plus `cursor/.cursor-plugin/plugin.json`, `dtwo/.codex-plugin/plugin.json` and `dtwo/.antigravity-plugin/plugin.json`; the `skill-harness` tests fail if they differ). The version lives only there — don't add one to the marketplace entry, since Claude Code always prefers the `plugin.json` value and a stale marketplace copy would silently mask it. Changes to non-distributed paths only (`skill-harness/`, `scripts/`, docs, CI) don't need a bump. Tag the release commit (e.g. `dtwo-v0.2.0`) so customers can pin to a specific version when needed. See [`CLAUDE.md`](CLAUDE.md) for the agent-facing version of this rule.
 
 ## Local development
 
@@ -145,7 +148,7 @@ When you're done, `/plugin uninstall dtwo@dtwo` and `/plugin marketplace remove 
 
 ## Cursor packaging and validation
 
-`.cursor-plugin/marketplace.json` points to the existing `dtwo/` plugin. Its Cursor manifest uses the shared `skills/` directory and references `cursor.mcp.json`; Claude continues to use `.mcp.json`. Keep the Claude, Cursor, Codex, and Antigravity manifest versions in sync when distributed content changes. No skills are duplicated.
+`.cursor-plugin/marketplace.json` points to the `cursor/` folder. Cursor's MCP connection carries a static OAuth client ID, and Anthropic's plugin directory refuses a submitted plugin folder that holds another tool's MCP configuration with OAuth fields, so the Cursor package lives outside `dtwo/`. Its skills and logo are a copy of `dtwo/skills` and `dtwo/assets/logo.svg`: edit only the `dtwo/` files, then run `node scripts/sync-cursor-plugin.mjs`. CI runs it with `--check` and fails when the copy is out of date. Keep the Claude, Cursor, Codex, and Antigravity manifest versions in sync when distributed content changes.
 
 Run `pnpm test` from `skill-harness/` to validate packaging and the offline skill checks. Follow the [desktop installation steps](dtwo/README.md#cursor-desktop) for runtime validation. A public marketplace listing requires review through [Cursor's submission page](https://cursor.com/marketplace/publish); adding a manifest does not publish it.
 

@@ -113,8 +113,8 @@ second page, and how to render and check every page before you deliver.
 Fetch the Dtwo mark and recolour it for the dark masthead:
 
 ```bash
-curl -sS -L https://www.dtwo.ai/favicon.svg -o logo.svg
-sed 's/fill="#02329F"/fill="#FFFFFF"/g' logo.svg > logo-white.svg
+curl -sS -L https://www.dtwo.ai/favicon.svg -o dtwo-mark.svg
+sed 's/fill="#02329F"/fill="#FFFFFF"/g' dtwo-mark.svg > dtwo-mark-white.svg
 # embed both as data:image/svg+xml;base64,<...> in the HTML
 ```
 
@@ -129,8 +129,10 @@ for c in \
   [ -x "$c" ] && CHROME="$c" && break
 done
 "$CHROME" --headless --no-sandbox --disable-gpu --no-pdf-header-footer \
-  --print-to-pdf=guide.pdf --virtual-time-budget=3000 "file://$PWD/guide.html"
+  --print-to-pdf=guide.pdf --virtual-time-budget=3000 "file:///ABSOLUTE/PATH/guide.html"
 ```
+
+Replace `/ABSOLUTE/PATH` with the full path of the directory that holds `guide.html`.
 
 If no Chrome is found, say so and offer the HTML file instead — it prints to PDF correctly from any browser
 with background graphics enabled. Do not silently fall back to a different renderer; the layout is tuned for
