@@ -8,7 +8,7 @@
  *   .mcp.json
  *   skills/**
  *   assets/**
- * The Claude and Cursor manifests, cursor-mcp.json, and README.md stay out.
+ * The Claude manifest and README.md stay out.
  *
  * Usage:
  *   node scripts/build-openai-plugin.mjs              # validate, then build dist/dtwo-openai-<version>.zip

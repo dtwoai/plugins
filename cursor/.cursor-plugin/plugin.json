@@ -11,5 +11,5 @@
   "license": "MIT",
   "logo": "assets/logo.svg",
   "skills": "./skills/",
-  "mcpServers": "./cursor-mcp.json"
+  "mcpServers": "./mcp.json"
 }

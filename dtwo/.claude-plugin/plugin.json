@@ -8,7 +8,7 @@
   },
   "homepage": "https://dtwo.ai",
   "repository": "https://github.com/dtwoai/plugins",
-  "icon": "./assets/icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "supportUrl": "https://docs.dtwo.ai/support",
   "privacyPolicyUrl": "https://www.dtwo.ai/privacy",
   "termsOfServiceUrl": "https://www.dtwo.ai/terms",

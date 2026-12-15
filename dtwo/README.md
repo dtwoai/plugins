@@ -15,7 +15,7 @@ That's it. Restart your Claude Code session — the skills are auto-discovered a
 
 ## Cursor desktop
 
-Cursor loads the same skills through `.cursor-plugin/plugin.json`, with a separate `cursor-mcp.json` connection. It uses a public static OAuth client ID; no client secret is included. These instructions cover the desktop app only.
+Cursor installs its own copy of this plugin from the repository's `cursor/` folder: the same skills, with a separate `mcp.json` connection. It uses a public static OAuth client ID; no client secret is included. These instructions cover the desktop app only.
 
 In Cursor, open **Customize** in the left sidebar and select **Plugins**. For a marketplace installation, choose **Browse Marketplace**, find Dtwo if it is available in your marketplace, select **Install**, and choose your user or project scope. If `dtwo` already appears under **Installed**, it is already installed.
 
@@ -23,10 +23,10 @@ For testing unpublished changes, use Cursor's documented local installation belo
 
 ```bash
 git clone https://github.com/dtwoai/plugins.git dtwo-plugins
-mkdir -p ~/.cursor/plugins/local && test ! -e ~/.cursor/plugins/local/dtwo && cp -R dtwo-plugins/dtwo ~/.cursor/plugins/local/dtwo
+mkdir -p ~/.cursor/plugins/local && test ! -e ~/.cursor/plugins/local/dtwo && cp -R dtwo-plugins/cursor ~/.cursor/plugins/local/dtwo
 ```
 
-The copy command refuses to replace an existing installation. For an update, pull the repository, back up any local configuration changes, and replace the installed `dtwo` folder with the updated one. On Windows, clone or download the repository and copy its `dtwo` folder into `%USERPROFILE%/.cursor/plugins/local/dtwo`.
+The copy command refuses to replace an existing installation. For an update, pull the repository, back up any local configuration changes, and replace the installed `dtwo` folder with the updated `cursor` folder. On Windows, clone or download the repository and copy its `cursor` folder into `%USERPROFILE%/.cursor/plugins/local/dtwo`.
 
 1. Your team must allow local plugin imports. On managed accounts, an administrator controls **Allow Local Plugin Imports** in the Cursor dashboard.
 2. Run **Developer: Reload Window** from Cursor's command palette.
@@ -37,7 +37,7 @@ The copy command refuses to replace an existing installation. For an update, pul
 
 Copy the directory rather than symlinking to a repository outside Cursor's local plugins folder. A marketplace installation with the same name takes precedence over a local copy.
 
-The bundled connection targets Dtwo's production management MCP. For another environment, update both the URL and `auth.CLIENT_ID` in the installed `cursor-mcp.json` using values from your Dtwo administrator. Do not use that management client ID for a gateway: use the gateway's connection instructions and its own client ID instead.
+The bundled connection targets Dtwo's production management MCP. For another environment, update both the URL and `auth.CLIENT_ID` in the installed `mcp.json` using values from your Dtwo administrator. Do not use that management client ID for a gateway: use the gateway's connection instructions and its own client ID instead.
 
 The static client's allowed redirect URI must include `http://localhost:8787/callback`. Cursor chooses this fixed desktop callback; `oauth.callbackPort` does not apply. Do not add a client secret or rely on dynamic client registration. If sign-in fails, check the client ID and callback registration, then disconnect and reconnect the server.
 

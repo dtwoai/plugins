@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "dtwo",
-      "source": "dtwo",
+      "source": "cursor",
       "description": "Manage Dtwo gateways, policies, and Rego with the Dtwo MCP server."
     }
   ]

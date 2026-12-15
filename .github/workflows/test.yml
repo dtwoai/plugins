@@ -36,6 +36,11 @@ jobs:
         working-directory: .
         run: node scripts/generate-schema-digest.mjs --check
 
+      # Runs after the digest check because the digest is written into dtwo/skills, which this copies.
+      - name: Cursor copy is in sync
+        working-directory: .
+        run: node scripts/sync-cursor-plugin.mjs --check
+
       # pnpm version comes from `packageManager` in skill-harness/package.json.
       # Do not add a `version:` input here: the action errors when both are
       # set and disagree, and one source of truth is the point.
