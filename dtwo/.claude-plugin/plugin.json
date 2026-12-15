@@ -1,6 +1,6 @@
 {
   "name": "dtwo",
-  "version": "1.3.8",
+  "version": "1.3.9",
   "description": "Manage Dtwo gateways, policies, and Rego with the Dtwo MCP server.",
   "author": {
     "name": "Dtwo",
@@ -8,6 +8,10 @@
   },
   "homepage": "https://dtwo.ai",
   "repository": "https://github.com/dtwoai/plugins",
+  "icon": "./.claude-plugin/icon.png",
+  "supportUrl": "https://docs.dtwo.ai/support",
+  "privacyPolicyUrl": "https://www.dtwo.ai/privacy",
+  "termsOfServiceUrl": "https://www.dtwo.ai/terms",
   "license": "MIT",
   "keywords": [
     "agentic",

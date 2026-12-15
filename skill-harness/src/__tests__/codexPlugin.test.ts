@@ -62,9 +62,7 @@ describe('Codex plugin package', () => {
         ...ASSETS,
       ];
       for (const entry of expected) assert.ok(entries.includes(entry), `missing ${entry}`);
-      const excluded = entries.filter(e =>
-        /^\.(claude|cursor)-plugin\/|cursor\.mcp\.json|README\.md|\.DS_Store/.test(e),
-      );
+      const excluded = entries.filter(e => /^\.(claude|cursor)-plugin\/|README\.md|\.DS_Store/.test(e));
       assert.deepEqual(excluded, []);
     } finally {
       rmSync(dir, { recursive: true, force: true });

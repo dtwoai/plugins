@@ -105,8 +105,8 @@ client (`dtwo-claude-desktop-onboarding.pdf`) so someone holding several can tel
 Fetch the Dtwo mark and recolour it for the dark masthead:
 
 ```bash
-curl -sS -L https://www.dtwo.ai/favicon.svg -o logo.svg
-sed 's/fill="#02329F"/fill="#FFFFFF"/g' logo.svg > logo-white.svg
+curl -sS -L https://www.dtwo.ai/favicon.svg -o dtwo-mark.svg
+sed 's/fill="#02329F"/fill="#FFFFFF"/g' dtwo-mark.svg > dtwo-mark-white.svg
 # embed both as data:image/svg+xml;base64,<...> in the HTML
 ```
 
@@ -121,8 +121,10 @@ for c in \
   [ -x "$c" ] && CHROME="$c" && break
 done
 "$CHROME" --headless --no-sandbox --disable-gpu --no-pdf-header-footer \
-  --print-to-pdf=guide.pdf --virtual-time-budget=3000 "file://$PWD/guide.html"
+  --print-to-pdf=guide.pdf --virtual-time-budget=3000 "file:///ABSOLUTE/PATH/guide.html"
 ```
+
+Replace `/ABSOLUTE/PATH` with the full path of the directory that holds `guide.html`, here and in the screenshot command below.
 
 If no Chrome is found, say so and offer the HTML file instead — it prints to PDF correctly from any browser
 with background graphics enabled. Do not silently fall back to a different renderer; the layout is tuned for
@@ -478,8 +480,10 @@ anything:
 
 ```bash
 "$CHROME" --headless --no-sandbox --disable-gpu --hide-scrollbars \
-  --window-size=816,1056 --screenshot=op.png "file://$PWD/guide.html"
+  --window-size=816,1056 --screenshot=op.png "file:///ABSOLUTE/PATH/guide.html"
 ```
+
+Replace `/ABSOLUTE/PATH` with the full path of the directory that holds `guide.html`.
 
 `816×1056` is one Letter page at 96 dpi. For a two-page document use `--window-size=816,2112`. The screenshot
 renders screen layout, not print, so it catches clipping, overflow and footer collisions but does **not** show
