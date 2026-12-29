@@ -203,7 +203,7 @@ organization's identity provider".
 
 ### Claude Desktop — user adds it (4 steps + URL bar)
 
-1. **Add the connector** — In Claude Desktop, open **Settings → Connectors** and select **Add custom connector**. Name it {NAME} and paste the URL below.
+1. **Add the connector** — In Claude Desktop, open **Settings → Connectors** and select **Add custom connector**. Name it {NAME} and paste the URL below. (For a custom identity provider, add: choose **Use your own OAuth client** and enter the client ID, printed on the page.)
 2. **Sign in** — Select **Connect**. Claude opens your browser so you can sign in with {IDP}.
 3. **Switch it on** — Start a new chat, open the dropdown in the chat box, choose **Connectors**, and switch {NAME} on. A connector that's added but left off is never called.
 4. **Check it worked** — Ask Claude what tools it has through {NAME}. It should list the tools from each of the systems above.
@@ -221,7 +221,7 @@ Note: "Don't see {NAME} in your connector list? Your admin hasn't added it yet �
 
 ### Claude Code — user adds it (3 steps)
 
-1. **Add the connection** — Run this in your terminal: `claude mcp add --transport http {NAME} {URL}` (append ` --client-id <CLIENT_ID>` when the gateway uses a custom identity provider).
+1. **Add the connection** — Run this in your terminal: `claude mcp add --transport http {NAME} {URL}` (append ` --client-id <CLIENT_ID> --callback-port <PORT>` when the gateway uses a custom identity provider, with the port from the redirect URI registered for Claude Code).
 2. **Sign in** — Run `/mcp`, select {NAME}, and sign in with {IDP}.
 3. **Check it worked** — Run `/mcp` again. {NAME} shows as connected, with its tools listed underneath.
 
@@ -273,9 +273,22 @@ Note: "If your admin has published Dtwo to your team marketplace, install it fro
 
 ### Codex (3 steps)
 
-1. **Add the connection** — With the Codex CLI installed, run: `codex mcp add {NAME} --url {URL}` (append ` --oauth-client-id '<CLIENT_ID>'` for a custom identity provider).
+1. **Add the connection** — With the Codex CLI installed, run: `codex mcp add {NAME} --url {URL}` (for a custom identity provider, print the `config.toml` entry below instead).
 2. **Sign in** — Complete the browser sign-in with {IDP}. If sign-in doesn't start, run `codex mcp login {NAME}`.
 3. **Check it worked** — Start a new task in Codex and ask which tools it has through {NAME}. It should list the tools from the systems above.
+
+For a custom identity provider, step 1 is this entry in `~/.codex/config.toml`, with the port from the redirect URI registered for Codex (`33419` if the
+administrator followed Dtwo's guide):
+
+```toml
+[mcp_servers.{NAME}]
+url = "{URL}"
+
+[mcp_servers.{NAME}.oauth]
+client_id = "<CLIENT_ID>"
+callback_port = <port>
+callback_url = "http://127.0.0.1:<port>/callback"
+```
 
 ### Antigravity (3 steps + URL bar)
 

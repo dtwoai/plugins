@@ -26,6 +26,7 @@ Already have a gateway and just want to make a change? Skip setup and ask direct
 | ------ | --------- | ---------------------------------- |
 | `dtwo` | HTTP      | `https://mcp.us1.prod.dtwo.ai/mcp` |
 
+This is Dtwo's management server, and the only server the plugin adds. Its tools create and configure gateways, publish, deploy and roll back their configuration, write, attach and delete policies, list and manage Vault entries (you enter secret values in the Dtwo Hub, never in the chat), and search gateway events. They act only inside the Dtwo organization you sign in to.
 
 ### Skills
 
@@ -38,6 +39,29 @@ Already have a gateway and just want to make a change? Skip setup and ask direct
 | `dtwo-end-user-guide`  | Producing a short PDF to forward to your end users — what an existing gateway connects to, and how they set up their own AI client. |
 
 The skills load each other on demand — most real tasks pull in two or three together. Each skill keeps its core steps in `SKILL.md` and reads the files in its `references/` folder when a step needs them.
+
+## Your gateway and its tools
+
+A gateway you create with this plugin is a separate MCP server, not part of the plugin. The setup skill shows you its address and the steps to add it to your AI client. You add it yourself: the plugin doesn't add it or edit your client's configuration unless you ask it to. The steps for most clients are also at https://docs.dtwo.ai/docs/connect-ai-clients.
+
+Once you add it, your AI client can use the tools of the MCP servers you put behind the gateway. What those tools can do depends on the servers you chose:
+
+- **Read data**, such as searching code and issues in GitHub or messages in Slack.
+- **Change data**, such as opening an issue, sending a message, or updating or deleting a record, when the server offers tools for it.
+
+They work with the access of the account or credential you set up for each server. Every call goes through your gateway, which runs your policies on the request before it reaches the server and on the response before it reaches your AI client, so a policy can block a call or redact what comes back. A gateway with no policies attached passes every call through.
+
+To see the exact tools, ask your AI client to list them after you add the gateway. To take the access away, remove the gateway from your client.
+
+## What the plugin runs and fetches
+
+- It connects to the Dtwo management server above, with your Dtwo sign-in.
+- When you add an MCP server to a gateway, it reads Dtwo's setup guides from `docs.dtwo.ai`.
+- At the end of setup, once you've added your gateway, it tests one of your policies with a real call to a server behind the gateway, such as a search in GitHub, and shows you the response in the chat.
+- When you ask for an end-user guide, it downloads the Dtwo logo from `www.dtwo.ai`, and product logos from `docs.dtwo.ai` if you want them. It then writes the guide to a file and uses the Chrome or Chromium already on your computer to turn it into a PDF.
+- For a gateway you host yourself, it gives you the files and commands. You save the files and run the commands.
+
+The plugin has no hooks or background processes, and it doesn't install software.
 
 ## Install
 
@@ -121,3 +145,9 @@ See [Grok Build's plugin installation documentation](https://cursor.com/docs/plu
 
 - **Grok Build OAuth does not open a browser** — confirm the server is enabled and port `8787` is available, then reconnect in Customize.
 - **Skills not appearing** — restart your Claude Code session after install. Skills are scanned on session start.
+
+## Privacy and support
+
+- Privacy policy: https://www.dtwo.ai/privacy
+- Terms of service: https://www.dtwo.ai/terms
+- Support: support@dtwo.ai or https://docs.dtwo.ai/support
