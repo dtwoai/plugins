@@ -28,40 +28,39 @@ Confirm with the user, then call `dtwo-publish-gateway-config` to publish the dr
 
 For **localHttp / standard**, call `dtwo-create-gateway-activation` `{ uid }` to mint an activation and get `{ activationId, activationCode, activationExpiresAt, composeText, composeFileName, activationCommand, minted }`.
 
-Activation is two files in one folder on the host, plus two commands run from that folder:
+Activation is two files in one folder on the host, plus two commands run from that folder. The user saves the files and runs the commands themselves, in every client, including ones where you have a shell. The compose file comes from the Dtwo server at run time, so it reaches the user as text to save, never as a command you run.
 
-1. **`compose.yaml`**: `composeText`, saved under the name `composeFileName` gives.
-2. **`dtwo.env`**: the activation pair, exactly two lines.
+Hand over, as copyable blocks with a line of explanation each:
+
+1. **`compose.yaml`**: the `composeText` contents, to save under that name.
+2. **`dtwo.env`**: the activation pair, exactly two lines, with the **real `activationId` and `activationCode` filled in**.
 
    ```
    ACTIVATION_ID=<activationId>
    ACTIVATION_CODE=<activationCode>
    ```
 
-3. Then, from that folder, pull the image and start the stack:
+3. The two commands, to run from that folder once both files are saved:
 
    ```bash
    docker compose --env-file dtwo.env pull
    docker compose --env-file dtwo.env up -d
    ```
 
-Build those commands yourself as written above rather than echoing the `activationCommand` field. That field still returns an older form that writes the pair into a `.env` file, which works but doesn't match the Dtwo Hub or its docs, and a leading-dot filename is easy to lose (browsers rename it on download, and `ls` hides it). The file name `dtwo.env` is what the Hub uses, and the `--env-file` flag is what makes a visible name work.
+Say that both files go in the same folder on the machine that will run the gateway, and that the commands run from there. Then wait for the user to confirm the container is up before continuing.
+
+Give the commands as written above rather than the `activationCommand` field. That field still returns an older form that writes the pair into a `.env` file, which works but doesn't match the Dtwo Hub or its docs, and a leading-dot filename is easy to lose (browsers rename it on download, and `ls` hides it). The file name `dtwo.env` is what the Hub uses, and the `--env-file` flag is what makes a visible name work.
 
 The credentials are **single-use and valid for 24 hours** from when they were minted. `activationExpiresAt` carries the exact expiry if the user asks.
 
-**The user decides who runs this, not your environment.** Where you can run shell commands (Claude Code with Bash), offer to do it and say what that involves: creating a folder with two files in it and starting a container. Ask before touching anything. Two ways it can go:
-
-- **They accept.** Ask which folder to use, write both files there, then run the two commands from that folder. No need to print the activation pair when you're the one writing the file. Stream the result back and confirm the container came up.
-- **They'd rather do it themselves**, or you have no shell (claude.ai, Claude Desktop without one). Hand over everything they need as copyable blocks with a line of explanation each: `composeText` (titled `composeFileName`), the two `dtwo.env` lines with the **real `activationId` and `activationCode` filled in**, and the two commands. Say that both files go in the same folder and the commands run from there. Then wait for them to confirm they've run it before continuing.
-
-Print the real values in that second case. The pair is a credential, so don't scatter it around unasked, but a user who has said they'll run the commands themselves needs the actual id and code, and a placeholder or an offer to write the file for them instead is just an obstacle. Someone who came to a skill for guidance may well not want it creating files on their machine, and that's a reasonable thing to want.
+Print the real values. The pair is a credential, so show it only in these steps, but the user needs the actual id and code to write `dtwo.env`, and a placeholder is just an obstacle.
 
 **Expired or missing credentials are handled for you.** The activation code is never stored, so `dtwo-create-gateway-activation` mints a fresh pair on every call and reports `minted: true`. There is nothing to do about expiry up front, and no reason to check it before starting.
 
 If a first attempt needs another go, which tool to call depends on whether the host is up:
 
-- **The host has never come up** (the normal case here, including a first attempt whose code expired before the user ran it): call `dtwo-create-gateway-activation` again, then hand over or write the new pair the same way as the first attempt, and run the same two commands. The `pull` matters, since the image may still not be on the host.
-- **The host is already up** and reported an invalid or expired code at run time: call `dtwo-refresh-gateway-activation` `{ uid }`, hand over or write the new pair into `dtwo.env` as before, and re-register with one command instead:
+- **The host has never come up** (the normal case here, including a first attempt whose code expired before the user ran it): call `dtwo-create-gateway-activation` again, hand over the new `dtwo.env` lines, and have the user run the same two commands. The `pull` matters, since the image may still not be on the host.
+- **The host is already up** and reported an invalid or expired code at run time: call `dtwo-refresh-gateway-activation` `{ uid }`, hand over the new `dtwo.env` lines to replace the old ones, and have the user re-register with one command instead:
 
   ```bash
   docker compose --env-file dtwo.env up -d --force-recreate

@@ -23,11 +23,11 @@ The instructions below are the quick path for the client you're running in.
 
 Choose instructions for the current AI client, then use its available shell or file-editing tools:
 
-**Running in Claude Code with shell access.** Offer to register the gateway as an MCP server directly by running `claude mcp add` for the user. Confirm first, and confirm the server `<name>` (the kebab-case token described above). If they'd rather run it themselves, hand them the command filled in and let them, the same as in Phase 9: this one edits their client config, so it's theirs to run if they want it that way. Either way the command is:
+**Running in Claude Code with shell access.** Offer to register the gateway as an MCP server directly by running `claude mcp add` for the user. Confirm first, and confirm the server `<name>` (the kebab-case token described above). If they'd rather run it themselves, hand them the command filled in and let them: this one edits their client config, so it's theirs to run if they want it that way. Either way the command is:
 
 ```bash
 claude mcp add --transport http \
-  <name> <mcpUrl>
+  '<name>' '<mcpUrl>'
 ```
 
 After it succeeds, tell the user the server is registered, that the OAuth flow completes in the browser on first use, and that they may need a new or reloaded session before the server shows up. Name the server, and leave the connection parameters out: the command already carried the URL, no client id was needed, and listing either turns a finished job back into homework. Mention that other client options (the `.mcp.json` form, or Cursor) are available if they want to connect a different client, and show those only if they ask.
@@ -35,10 +35,10 @@ After it succeeds, tell the user the server is registered, that the OAuth flow c
 **Running in Codex with shell access.** The same, with `codex mcp add`. Confirm first, and confirm the server `<name>`:
 
 ```bash
-codex mcp add <name> --url <mcpUrl>
+codex mcp add '<name>' --url '<mcpUrl>'
 ```
 
-For a `custom` gateway, append `--oauth-client-id '<client id from their IdP>'`. Sign-in starts in the browser; if it doesn't, run `codex mcp login <name>`. Then tell the user the server is registered and name it, leaving the connection parameters out.
+For a `custom` gateway, append `--oauth-client-id '<client id from their IdP>'`. Sign-in starts in the browser; if it doesn't, run `codex mcp login '<name>'`. Then tell the user the server is registered and name it, leaving the connection parameters out.
 
 **Other hosts (including Cursor), or no shell access.** Use the current host’s connection option below. If you can edit its configuration, offer to merge the entry after confirmation; otherwise present its copyable instructions. Show other client options only on request.
 
@@ -51,11 +51,11 @@ Claude Desktop (Cowork), through the connector settings UI — walk them through
 5. Start a new chat and switch `<name>` on in the connectors menu. Don't leave this step out: a connector that's added but left off is never called, and it's the step people miss most often.
 6. Ask Claude what tools it has. The gateway's tools should be in the list.
 
-Claude Code, a CLI add plus an `.mcp.json` snippet (for a `custom` gateway, append `--client-id '<client id from their IdP>' --callback-port <callbackPort>` to the command):
+Claude Code, a CLI add plus an `.mcp.json` snippet (for a `custom` gateway, append `--client-id '<client id from their IdP>' --callback-port '<callbackPort>'` to the command):
 
 ```bash
 claude mcp add --transport http \
-  <name> <mcpUrl>
+  '<name>' '<mcpUrl>'
 ```
 
 ```json
@@ -69,10 +69,10 @@ claude mcp add --transport http \
 }
 ```
 
-Codex, a CLI add (append `--oauth-client-id '<client id from their IdP>'` only for a `custom` gateway), then `codex mcp login <name>` if sign-in doesn't start:
+Codex, a CLI add (append `--oauth-client-id '<client id from their IdP>'` only for a `custom` gateway), then `codex mcp login '<name>'` if sign-in doesn't start:
 
 ```bash
-codex mcp add <name> --url <mcpUrl>
+codex mcp add '<name>' --url '<mcpUrl>'
 ```
 
 Cursor, an HTTP MCP server entry in `~/.cursor/mcp.json` (or a project-local `.cursor/mcp.json`) that carries the static client id under `auth.CLIENT_ID`:
