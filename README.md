@@ -19,7 +19,7 @@ plugins/
 │   │   └── plugin.json       # Antigravity manifest and Marketplace listing fields
 │   ├── .mcp.json             # MCP servers this plugin contributes (dtwo, HTTP + OAuth)
 │   ├── mcp_config.json       # Antigravity's MCP connection (signs in with CIMD)
-│   ├── assets/               # logos and icons for the OpenAI directory listing
+│   ├── assets/               # logos and icons for the OpenAI directory and Antigravity Marketplace listings
 │   ├── skills/               # auto-discovered skills: each dir has a SKILL.md and a references/ folder
 │   │   ├── setup/
 │   │   ├── dtwo-end-user-guide/

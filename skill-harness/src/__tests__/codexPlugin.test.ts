@@ -12,7 +12,13 @@ const builder = resolve(root, 'scripts/build-openai-plugin.mjs');
 const onPath = (command: string) => spawnSync('which', [command]).status === 0;
 
 const SKILLS = ['dtwo-end-user-guide', 'dtwo-gateway-config', 'dtwo-gateway-policy', 'dtwo-policy-rego', 'setup'];
-const ASSETS = ['assets/icon-dark.svg', 'assets/icon.svg', 'assets/logo-dark.svg', 'assets/logo.svg'];
+const ASSETS = [
+  'assets/antigravity-logo.svg',
+  'assets/icon-dark.svg',
+  'assets/icon.svg',
+  'assets/logo-dark.svg',
+  'assets/logo.svg',
+];
 
 describe('Codex plugin package', () => {
   it('matches the Claude manifest and reuses the shared skills and MCP configuration', () => {

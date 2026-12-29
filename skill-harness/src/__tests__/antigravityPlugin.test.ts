@@ -29,7 +29,12 @@ describe('Antigravity plugin package', () => {
     assert.equal(manifest.version, claude.version);
     for (const field of MARKETPLACE_FIELDS) assert.ok(manifest[field], `missing ${field}`);
     assert.ok(manifest.suggestedPrompts.length <= 3);
-    assert.ok(statSync(resolve(root, 'dtwo', manifest.logo)).isFile());
+    // The Marketplace bundle leaves out dot-folders, and its logo must be square and at least 128x128 px.
+    assert.doesNotMatch(manifest.logo, /(^|\/)\./);
+    const [, width, height] =
+      readFileSync(resolve(root, 'dtwo', manifest.logo), 'utf8').match(/<svg[^>]* width="(\d+)" height="(\d+)"/) ?? [];
+    assert.equal(width, height);
+    assert.ok(Number(width) >= 128, `logo is ${width}px wide`);
   });
 
   it('connects to the same MCP server as Claude and signs in through CIMD', () => {

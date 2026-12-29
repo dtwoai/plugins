@@ -4,7 +4,7 @@
   "displayName": "Dtwo",
   "description": "Manage Dtwo MCP gateways and their policies: configure servers and auth, write and validate Rego, deploy, and review policy decisions.",
   "version": "1.4.0",
-  "logo": "assets/logo.svg",
+  "logo": "assets/antigravity-logo.svg",
   "author": {
     "name": "Dtwo",
     "email": "support@dtwo.ai",
