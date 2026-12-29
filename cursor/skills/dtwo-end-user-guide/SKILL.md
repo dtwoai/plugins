@@ -4,7 +4,7 @@ description: |
   Produce a short PDF — one page whenever the content fits — that an administrator forwards to their END
   USERS, telling those users what systems an existing Dtwo gateway reaches and how to connect their own AI
   client to it. Tailored to one client (Claude
-  Code, Claude Desktop, Cursor, Codex, Antigravity) and to whether the organization has already configured that client
+  Code, Claude Desktop, Grok Build, Codex, Antigravity) and to whether the organization has already configured that client
   centrally. This documents a gateway for the people who will use it — it does not build or change one.
   TRIGGER when: user wants something to hand to their users — "a guide I can send the team", "instructions for
   my users", "how do people connect to this", an end-user one-pager, handout, or rollout doc for a gateway.
@@ -67,7 +67,7 @@ beside Salesforce and Slack.
 
 ## Step 3 — Pick the AI client
 
-Ask which client the instructions are for: **Claude Code**, **Claude Desktop**, **Cursor**, **Codex**, or **Antigravity**.
+Ask which client the instructions are for: **Claude Code**, **Claude Desktop**, **Grok Build** (formerly Cursor), **Codex**, or **Antigravity**.
 
 The answer names the document — carry it into both the headline and the opening paragraph. The page is always
 written for one specific client, and saying so up top is what tells a reader at a glance whether it applies to
@@ -76,7 +76,7 @@ them.
 **Validate Claude Desktop first.** Its custom connector is added through Anthropic's UI and connects from
 outside the user's machine, so the gateway URL must be HTTPS and must not be a loopback host (`localhost`,
 `127.0.0.1`, `::1`). If the chosen gateway fails that test, say Claude Desktop can't reach this gateway and
-offer Claude Code, Cursor, Codex or Antigravity instead — all four run locally.
+offer Claude Code, Grok Build, Codex or Antigravity instead — all four run locally.
 
 ## Step 4 — Ask about org-wide configuration
 
@@ -88,9 +88,9 @@ Only two clients can be configured centrally. Ask this question **only** for the
   or server-managed settings) delivers the server to every user pre-configured. Requires Claude Code v2.1.259+.
   Ask the same question.
 
-**Do not ask for Cursor, Codex or Antigravity.** None of them can provision a server centrally:
+**Do not ask for Grok Build, Codex or Antigravity.** None of them can provision a server centrally:
 
-- Cursor admins get an allowlist and a team marketplace, but adding a server to the allowlist does not push it
+- Grok Build admins get an allowlist and a team marketplace, but adding a server to the allowlist does not push it
   to users' machines — team members still configure it themselves.
 - Codex managed configuration treats `mcp_servers` purely as an approved list. There is no provisioning mechanism.
 - Antigravity admins can switch MCP servers on or off and set an allowlist. Google documents no way to add a server for
@@ -171,7 +171,7 @@ Line 1 is `Give {CLIENT}`; line 2 carries the accent colour:
 |---|---|
 | Claude Desktop | **Give Claude Desktop** / *secure access to your work tools.* |
 | Claude Code | **Give Claude Code** / *secure access to your work tools.* |
-| Cursor | **Give Cursor** / *secure access to your work tools.* |
+| Grok Build | **Give Grok Build** / *secure access to your work tools.* |
 | Codex | **Give Codex** / *secure access to your work tools.* |
 | Antigravity | **Give Antigravity** / *secure access to your work tools.* |
 
@@ -247,7 +247,7 @@ Offer the `.mcp.json` form as an alternative if the user prefers a file:
 Note: "Don't see it? Your organization's settings may not have reached this machine yet, or Claude Code may
 need updating to v2.1.259 or later."
 
-### Cursor (3 steps)
+### Grok Build (3 steps)
 
 1. **Add the connection** — Add this to `~/.cursor/mcp.json` for every project, or `.cursor/mcp.json` for one project:
 
@@ -266,7 +266,7 @@ need updating to v2.1.259 or later."
 
 (drop the `auth` block when the gateway has authentication switched off)
 
-2. **Enable and sign in** — In Cursor, open **Customize → MCPs** and enable the server. Complete the browser sign-in with {IDP}.
+2. **Enable and sign in** — In Grok Build, open **Customize → MCPs** and enable the server. Complete the browser sign-in with {IDP}.
 3. **Check it worked** — In **Customize → MCPs**, confirm {NAME} is enabled and its tools are listed.
 
 Note: "If your admin has published Dtwo to your team marketplace, install it from there instead of pasting this in."
