@@ -59,7 +59,7 @@ To check the plugin before installing it, run `agy plugin validate dtwo` from a 
 
 ## First step: `/dtwo:setup`
 
-New to Dtwo? Run `/dtwo:setup` (the guided setup skill). It walks you through standing up your first gateway end to end — creating it, choosing where it runs, configuring authentication, adding the MCP servers you want behind it, attaching starter policies, deploying, and printing ready-to-paste instructions for connecting Claude Code or Cursor. In Cursor or Antigravity, ask for the Dtwo setup skill instead of typing the command. It's conversational and confirms before anything goes live.
+New to Dtwo? Run `/dtwo:setup` (the guided setup skill). It walks you through standing up your first gateway end to end — creating it, choosing where it runs, configuring authentication, adding the MCP servers you want behind it, attaching starter policies, deploying, and printing ready-to-paste instructions for connecting Claude Code, Codex, Cursor or Antigravity. In Cursor or Antigravity, ask for the Dtwo setup skill instead of typing the command. It's conversational and confirms before anything goes live.
 
 Already have a gateway and just want to make a change? Skip setup and ask directly — the skills below load on demand for focused edits.
 

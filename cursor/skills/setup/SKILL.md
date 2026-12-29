@@ -147,6 +147,8 @@ When connecting the gateway in Phase 11, choose the current host's instructions 
 
 Cursor desktop uses `http://localhost:8787/callback`. The authorization server must allow that exact URI for the static client. Do not use Claude's `oauth.callbackPort` or ask for a new port on each login. Enable the server in Cursor's Customize panel, complete sign-in, and verify a tool call. After a connection change, reload the window if the tools have not appeared. Web/Agents authentication is outside these instructions.
 
+In Antigravity, load companion skills with its own skill mechanism, and don't tell the user to run Claude's `/reload-plugins` or `/dtwo:setup`. For Phase 11, use the `agy mcp add` command or the `mcp_config.json` entry in the Phase 11 reference, never `.mcp.json`, which Antigravity doesn't read. Ask before editing that file, and preserve all other servers.
+
 ### The phases
 
 Each phase's full instructions are in a reference file. The summaries below give the order and the gates; they are not the instructions. Read a phase's file when you reach that phase, before you ask, say or call anything for it.

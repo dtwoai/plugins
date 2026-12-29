@@ -15,9 +15,9 @@ Read `authMode` before writing the instructions, because it decides what you can
 - **`none`**: authentication is off, so `mcpUrl` is all there is. Say plainly that anyone who can reach the URL can use the gateway, in case that isn't what they intended, and offer to go back to Phase 4 and configure it, which on a `standard` gateway means setting the URL first. It's a live gateway at this point, so treat this as the thing to fix rather than a footnote on the connection instructions.
 - **`unknown`**: the saved config couldn't be read, usually a YAML problem. Don't guess at connection instructions. Send the user back to the config (hand off to **dtwo-gateway-config**) and come back to this phase after it validates.
 
-Use a kebab-case token for `<name>` (derive it from the gateway name; the Dtwo Hub falls back to `dtwo-gateway` when a gateway has no usable name). Pass `<clientId>` wherever a client below takes one and the tool returned it: clients that carry a Client ID Metadata Document (Claude's own surfaces, Claude Code, and Codex) identify themselves and connect from `mcpUrl` alone, while other clients such as Cursor need it spelled out. Never pass the returned `clientId` to a CIMD client: Codex's `--oauth-client-id` is only for a `custom` gateway, with the client id the user registered with their own IdP. `callbackPort` comes back only for a `custom` gateway: it is the loopback port to register as a redirect URI with their IdP, for a client that signs in with that IdP's client id and lets you choose its callback port. It must not override Cursor desktop’s fixed `http://localhost:8787/callback` redirect.
+Use a kebab-case token for `<name>` (derive it from the gateway name; the Dtwo Hub falls back to `dtwo-gateway` when a gateway has no usable name). Pass `<clientId>` wherever a client below takes one and the tool returned it: clients that carry a Client ID Metadata Document (Claude's own surfaces, Claude Code, Codex, and Antigravity) identify themselves and connect from `mcpUrl` alone, while other clients such as Cursor need it spelled out. Never pass the returned `clientId` to a CIMD client: Codex's `--oauth-client-id` and Antigravity's `oauth` block are only for a `custom` gateway, with the client id the user registered with their own IdP. `callbackPort` comes back only for a `custom` gateway: it is the loopback port to register as a redirect URI with their IdP, for a client that signs in with that IdP's client id and lets you choose its callback port. It must not override Cursor desktop’s fixed `http://localhost:8787/callback` redirect or Antigravity's fixed `https://antigravity.google/oauth-callback`.
 
-Dtwo keeps a guide for each AI client at `https://docs.dtwo.ai/docs/connect-ai-clients`, including clients this phase leaves out. When the user connects a client themselves, give them that link and tell them to open their client's guide and follow the tab for how the gateway signs people in: **Dtwo authentication** for `dtwo`, and **Microsoft Entra ID** or **Okta** for a `custom` gateway on one of those. Leave the link out when `mcpUrl` starts with `http://`, when `authMode` is `none`, or when a `custom` gateway uses another identity provider: the guides cover only those three sign-in types over HTTPS, so use the instructions below instead. For a Microsoft 365 Copilot user on a `dtwo` gateway, skip the link too and tell them Copilot signs in only through Entra ID or Okta, so it can't connect to this gateway as configured.
+Dtwo keeps a guide for each AI client at `https://docs.dtwo.ai/docs/connect-ai-clients`, including clients this phase leaves out. When the user connects a client themselves, give them that link and tell them to open their client's guide and follow the tab for how the gateway signs people in: **Dtwo authentication** for `dtwo`, and **Microsoft Entra ID** or **Okta** for a `custom` gateway on one of those. Leave the link out when the client is Antigravity, which has no guide there, when `mcpUrl` starts with `http://`, when `authMode` is `none`, or when a `custom` gateway uses another identity provider: the guides cover only those three sign-in types over HTTPS. In all of these cases, use the instructions below instead. For a Microsoft 365 Copilot user on a `dtwo` gateway, skip the link too and tell them Copilot signs in only through Entra ID or Okta, so it can't connect to this gateway as configured.
 
 The instructions below are the quick path for the client you're running in.
 
@@ -39,6 +39,14 @@ codex mcp add '<name>' --url '<mcpUrl>'
 ```
 
 For a `custom` gateway, append `--oauth-client-id '<client id from their IdP>'`. Sign-in starts in the browser; if it doesn't, run `codex mcp login '<name>'`. Then tell the user the server is registered and name it, leaving the connection parameters out.
+
+**Running in Antigravity with shell access.** The same, with `agy mcp add`, for a gateway whose `authMode` is `dtwo` or `none`. Confirm first, and confirm the server `<name>`:
+
+```bash
+agy mcp add '<name>' '<mcpUrl>'
+```
+
+If `agy` isn't on the path, or the gateway is `custom`, use the Antigravity configuration entry below instead. Then tell the user the server is registered and name it, leaving the connection parameters out. Unless `authMode` is `none`, have them sign in as Phase 12 describes.
 
 **Other hosts (including Cursor), or no shell access.** Use the current host’s connection option below. If you can edit its configuration, offer to merge the entry after confirmation; otherwise present its copyable instructions. Show other client options only on request.
 
@@ -90,7 +98,21 @@ Cursor, an HTTP MCP server entry in `~/.cursor/mcp.json` (or a project-local `.c
 }
 ```
 
-**If `authMode` is `none`, omit Cursor's `auth` object entirely.** If authentication is enabled but `clientId` is absent, a CIMD connection (Claude, Claude Code, Codex) can still proceed. Cursor needs a registered public client ID: for Dtwo-managed authentication, ask the Dtwo administrator to configure the tenant's gateway client application; for a custom IdP, ask for its registered client ID. Stop Cursor's connection step until it is available. Never substitute the management plugin's client ID or attempt DCR.
+Antigravity, an entry in `~/.gemini/config/mcp_config.json`, which the App, the CLI and the IDE share (or `.agents/mcp_config.json` in a project, for the CLI and the IDE). Keep every other server in the file:
+
+```json
+{
+  "mcpServers": {
+    "<name>": {
+      "serverUrl": "<mcpUrl>"
+    }
+  }
+}
+```
+
+For a `custom` gateway only, add `"oauth": { "clientId": "<client id from their IdP>" }` to that entry, and have the user allow `https://antigravity.google/oauth-callback` as a redirect URI on that client in their IdP. If their IdP also requires a client secret, put the entry in `~/.gemini/config/mcp_config.json`, never in a project's `.agents/mcp_config.json`, which can end up committed. The user adds the secret there themselves as `clientSecret` in the same block; never ask for it in the chat. Sign-in works in the App, the CLI, and the IDE from version 2.6.0. Antigravity's Remote Agents can't sign in to a `dtwo` gateway.
+
+**If `authMode` is `none`, omit Cursor's `auth` object entirely.** If authentication is enabled but `clientId` is absent, a CIMD connection (Claude, Claude Code, Codex, Antigravity) can still proceed. Cursor needs a registered public client ID: for Dtwo-managed authentication, ask the Dtwo administrator to configure the tenant's gateway client application; for a custom IdP, ask for its registered client ID. Stop Cursor's connection step until it is available. Never substitute the management plugin's client ID or attempt DCR.
 
 **If the call errors because the gateway has no URL**, don't present partial instructions. Two causes, with different fixes:
 
@@ -107,12 +129,12 @@ Then move on to Phase 12 — setup isn't finished until the user has authenticat
 
 ### Phase 12 — Authenticate and test the policies
 
-**Authenticate to the gateway MCP.** In Claude Code, offer both routes:
+**Authenticate to the gateway MCP.** If `authMode` is `none`, there is no sign-in: skip to the policy test once a tool call through the gateway works. Otherwise, in Claude Code, offer both routes:
 
 - The direct route: just ask the agent to use the new server (e.g. "authenticate to `<name>`" or "list the tools on `<name>`") — the first call triggers the OAuth flow in the browser.
 - The manual route: run `/mcp`, select the newly added gateway server in the list, and choose **Authenticate**. If the server doesn't show up in the list, run `/reload-plugins` and check `/mcp` again.
 
-In Cursor, enable the gateway server in Customize and complete its browser sign-in; verify a tool call before continuing. In other clients without those commands (e.g. Claude Desktop), the first use of the connector triggers the auth flow in the browser instead.
+In Cursor, enable the gateway server in Customize and complete its browser sign-in; verify a tool call before continuing. In the Antigravity CLI, run `/mcp`, select the server and choose **Authenticate**; in the App, choose **Authenticate** next to the server under **MCP Servers**. If the browser shows a code, the user pastes it into Antigravity, never into the chat. Verify a tool call before continuing. In other clients without those commands (e.g. Claude Desktop), the first use of the connector triggers the auth flow in the browser instead.
 
 **If that first sign-in fails, clear the server's authentication and try once more.** In Claude Code that's `/mcp`, select the server, and choose **Clear authentication** (wording varies a little by version); other clients have an equivalent under the connector's own settings, sometimes as disconnecting and reconnecting it. Then authenticate again.
 
@@ -132,7 +154,7 @@ If the user skipped policies in Phase 6, skip the test, and remind them the gate
 **Record the closing steps.** Call `dtwo-record-setup-progress` once with every step that actually happened, so the Dtwo Hub reflects the setup you just ran instead of asking the user to confirm it again:
 
 - `testPolicies`, only if the policy test above ran and the gateway's own response showed the policy firing. Leave it out if policies were skipped in Phase 6 or the test didn't happen; a skipped test is a genuinely unfinished step, and the Hub should keep offering it.
-- `plugin`, only if you're running as the installed Dtwo plugin (including Claude Code and Cursor). Leave it out if you got here another way, such as the Dtwo MCP server connected on its own in a chat surface.
+- `plugin`, only if you're running as the installed Dtwo plugin (including Claude Code, Cursor and Antigravity). Leave it out if you got here another way, such as the Dtwo MCP server connected on its own in a chat surface.
 
 So a full run through the installed plugin sends `{ steps: ["testPolicies", "plugin"] }`. Same as Phase 11: don't narrate the call, and if it fails, finish setup normally without raising it.
 
