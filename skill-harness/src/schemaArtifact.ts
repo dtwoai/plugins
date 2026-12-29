@@ -17,7 +17,8 @@
  * in reviewed source; the digest's embedded artifact sha256 (see
  * `scripts/generate-schema-digest.mjs`) catches one-file drift — an artifact
  * edit without a digest regeneration fails `--check`, and a regeneration
- * surfaces the new sha in the SKILL.md diff for reviewers to see.
+ * surfaces the new sha in the `references/schema-digest.md` diff for reviewers
+ * to see.
  */
 
 import { readFileSync } from 'node:fs';

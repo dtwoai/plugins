@@ -76,9 +76,10 @@ type Args = {
   /**
    * When true, the harness drops the schema-artifact block from the
    * cached system prompt so the bench measures the skill under
-   * production-equivalent context (SKILL.md only). Production Claude
-   * Code does not auto-load `references/` files; this flag lets the
-   * bench match that. Default false preserves existing baselines.
+   * the context production clients can reach: they never load
+   * `schema-reference.json`. Every `references/` file is still loaded,
+   * so the bench does not test whether an agent follows SKILL.md's
+   * pointers to them. Default false preserves existing baselines.
    */
   skipInjectedSchema: boolean;
 };
@@ -248,8 +249,7 @@ function printHelp(): void {
       '                             Defaults to the in-tree ../dtwo/skills/dtwo-gateway-config.',
       '                             Falls back to DTWO_SKILL_BUNDLE_PATH env.',
       '  --skip-injected-schema  drop the schema-artifact block from the cached system',
-      '                          prompt so the bench measures the skill under production-',
-      '                          equivalent context (SKILL.md only).',
+      '                          prompt. SKILL.md and every references/ file stay loaded.',
       '  --dry-run               print filtered fixtures + prompt stats, exit 0',
       '  --help                  this message',
       '',
