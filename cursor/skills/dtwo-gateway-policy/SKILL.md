@@ -74,7 +74,7 @@ The common path, end to end. Each step links to its detailed section below; the 
 4. **Validate & create** — `dtwo-validate-policy-rego`, then `dtwo-add-policy` (name, description, policy, packageName, direction) → capture the policy UID. If the outcome needs more than one policy, put them in one policy group (see Policy Groups).
 5. **Attach as a draft** — `dtwo-set-gateway-pipelines`, **omitting** `policyVersion`, preserving existing steps.
 6. **Deploy** — confirm with the user, then `dtwo-deploy-gateway`; poll `dtwo-get-deployment` to `completed`. (Policy-only deploys hot-reload — no gateway restart.)
-7. **Verify** — `dtwo-get-gateway-pipelines` to confirm attachment, then test allow and deny paths.
+7. **Verify** — `dtwo-get-gateway-pipelines` to confirm attachment, then test allow and deny paths. These are real calls: prefer a tool that only reads, and ask the user before a test that could write, send or delete, including one the policy should block.
 8. **Publish & pin** — once verified and with user OK, `dtwo-publish-policy`, then re-attach with `policyVersion` pinned and redeploy.
 
 For markers, session state, or (feature-gated) intent gating, see Managing Markers / Intent Capture. For removing a policy, see Deleting a Policy.

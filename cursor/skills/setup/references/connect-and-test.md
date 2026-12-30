@@ -15,7 +15,7 @@ Read `authMode` before writing the instructions, because it decides what you can
 - **`none`**: authentication is off, so `mcpUrl` is all there is. Say plainly that anyone who can reach the URL can use the gateway, in case that isn't what they intended, and offer to go back to Phase 4 and configure it, which on a `standard` gateway means setting the URL first. It's a live gateway at this point, so treat this as the thing to fix rather than a footnote on the connection instructions.
 - **`unknown`**: the saved config couldn't be read, usually a YAML problem. Don't guess at connection instructions. Send the user back to the config (hand off to **dtwo-gateway-config**) and come back to this phase after it validates.
 
-Use a kebab-case token for `<name>` (derive it from the gateway name; the Dtwo Hub falls back to `dtwo-gateway` when a gateway has no usable name). Pass `<clientId>` wherever a client below takes one and the tool returned it: clients that carry a Client ID Metadata Document (Claude's own surfaces, Claude Code, Codex, and Antigravity) identify themselves and connect from `mcpUrl` alone, while other clients such as Grok Build (formerly Cursor) need it spelled out. Never pass the returned `clientId` to a CIMD client: Codex's and Antigravity's `oauth` settings are only for a `custom` gateway, with the client id the user registered with their own IdP. `callbackPort` comes back only for a `custom` gateway: it is the loopback port to register as a redirect URI with their IdP, for a client that signs in with that IdP's client id and lets you choose its callback port. It must not override Grok Build desktop’s fixed `http://localhost:8787/callback` redirect or Antigravity's fixed `https://antigravity.google/oauth-callback`.
+Use a kebab-case token for `<name>` (derive it from the gateway name; the Dtwo Hub falls back to `dtwo-gateway` when a gateway has no usable name). Pass `<clientId>` wherever a client below takes one and the tool returned it: clients that carry a Client ID Metadata Document (Claude's own surfaces, Claude Code, Codex, and Antigravity) identify themselves and connect from `mcpUrl` alone, while other clients such as Grok Build (formerly Cursor) need it spelled out. Never pass the returned `clientId` to a CIMD client: Codex's and Antigravity's `oauth` settings are only for a `custom` gateway, with the client id the user registered with their own IdP. `callbackPort` comes back only for a `custom` gateway: it is the loopback port to register with their IdP for Claude Code. Codex uses the port and redirect URI registered for Codex instead, covered in its steps below. It must not override Grok Build desktop’s fixed `http://localhost:8787/callback` redirect or Antigravity's fixed `https://antigravity.google/oauth-callback`.
 
 Dtwo keeps a guide for each AI client at `https://docs.dtwo.ai/docs/connect-ai-clients`, including clients this phase leaves out. Give the user that link along with the steps below, and tell them to open their client's guide and follow the tab for how the gateway signs people in: **Dtwo authentication** for `dtwo`, and **Microsoft Entra ID** or **Okta** for a `custom` gateway on one of those. Leave the link out when `mcpUrl` starts with `http://`, when `authMode` is `none`, or when a `custom` gateway uses another identity provider: the guides cover only those three sign-in types over HTTPS. In all of these cases, give only the steps below. For a Microsoft 365 Copilot user on a `dtwo` gateway, skip the link too and tell them Copilot signs in only through Entra ID or Okta, so it can't connect to this gateway as configured.
 
@@ -69,10 +69,17 @@ url = "<mcpUrl>"
 [mcp_servers.<name>.oauth]
 client_id = "<client id from their IdP>"
 callback_port = <port>
-callback_url = "http://127.0.0.1:<port>/callback"
 ```
 
-`<port>` is the port in the redirect URI registered for Codex with their IdP, and the two must match exactly. It's `33419` if they followed Dtwo's guide. In either case, if sign-in doesn't start, they run `codex mcp login '<name>'`.
+`<port>` is the port in the redirect URI registered for Codex with their IdP, `33419` if they followed Dtwo's guide. That redirect URI is `http://127.0.0.1:<port>/callback/<callback id>`, not plain `/callback`: Codex derives the id from the gateway URL, so each gateway needs its own redirect URI on the client. To find it, the user runs this in their own terminal, which prints a sign-in address without changing their configuration:
+
+```bash
+codex mcp login dtwo-gateway --no-browser -c mcp_servers.dtwo-gateway.url='<mcpUrl>' -c mcp_servers.dtwo-gateway.oauth.client_id=placeholder -c mcp_servers.dtwo-gateway.oauth.callback_port=33419
+```
+
+The callback id is what follows `callback%2F` in that address, up to the next `&`. They stop the command with Ctrl+C and add the full redirect URI to the client in their IdP before signing in.
+
+In either case, if sign-in doesn't start, they run `codex mcp login '<name>'`.
 
 Grok Build, an HTTP MCP server entry the user adds to `~/.cursor/mcp.json` (or a project-local `.cursor/mcp.json`) that carries the static client id under `auth.CLIENT_ID`. Tell them to keep every other server in the file:
 
@@ -139,7 +146,7 @@ Try this before digging into the config, because it's quick and it's a common ca
 
 If a clear-and-retry doesn't fix it, stop guessing and check the two things that actually decide sign-in: that `dtwo-get-gateway-connection-info` reports the `authMode` you expect and an `mcpUrl` matching what the client is pointed at, and that the gateway's latest deploy carried the authentication config (an auth change saved but never deployed is the other common cause). On a custom IdP, add the callback-registration check from Phase 4.
 
-**Test the attached policies.** Pick one of the policies attached in Phase 7 and trigger the behavior it governs *through* the gateway, using one of the MCP servers added in Phase 5. Show the user the gateway's actual response verbatim — not just your summary of it — so they see the enforcement with their own eyes, then add your own one-line confirmation on top:
+**Test the attached policies.** This makes a real call to a system behind the gateway, so prefer a tool that only reads. If the only way to test the policy is a tool that could write, send or delete, say what the call would do and ask the user before making it, even when you expect the policy to block it. Pick one of the policies attached in Phase 7 and trigger the behavior it governs *through* the gateway, using one of the MCP servers added in Phase 5. Show the user the gateway's actual response verbatim — not just your summary of it — so they see the enforcement with their own eyes, then add your own one-line confirmation on top:
 
 - For a **redaction/transform policy**, make a call whose result would contain the redacted data. Quote the relevant part of the response back exactly as the gateway returned it (including markers like `[REDACTED]`), then confirm in your own words that the sensitive data came back transformed. Example: with an email-redaction policy attached, use one of the added MCP servers in a way that would return email addresses (say, searching a docs or repository server for maintainer contact info), show the returned text with the redaction marker in place, and confirm the addresses were removed.
 - For a **blocking/deny policy**, attempt the call the policy blocks and show the gateway's deny message verbatim, then confirm that's the policy doing its job.

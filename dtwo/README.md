@@ -26,7 +26,7 @@ Already have a gateway and just want to make a change? Skip setup and ask direct
 | ------ | --------- | ---------------------------------- |
 | `dtwo` | HTTP      | `https://mcp.us1.prod.dtwo.ai/mcp` |
 
-This is Dtwo's management server, and the only server the plugin adds. Its tools create and configure gateways, publish, deploy and roll back their configuration, write, attach and delete policies, list and manage Vault entries (you enter secret values in the Dtwo Hub, never in the chat), and search gateway events. They act only inside the Dtwo organization you sign in to.
+This is Dtwo's management server, and the only server the plugin adds. Its tools include ones that create and configure gateways, publish, deploy and roll back their configuration, write, attach and delete policies, list and manage Vault entries (you enter secret values in the Dtwo Hub, never in the chat), and search gateway events. They act only inside the Dtwo organization you sign in to.
 
 ### Skills
 
@@ -57,7 +57,8 @@ To see the exact tools, ask your AI client to list them after you add the gatewa
 
 - It connects to the Dtwo management server above, with your Dtwo sign-in.
 - When you add an MCP server to a gateway, it reads Dtwo's setup guides from `docs.dtwo.ai`.
-- At the end of setup, once you've added your gateway, it tests one of your policies with a real call to a server behind the gateway, such as a search in GitHub, and shows you the response in the chat.
+- During setup, it marks the steps you finish as done in the Dtwo Hub, and tells you when it does.
+- When you set up or change a policy, it may test it with real calls through your gateway, such as a search in GitHub. Depending on the tool, those calls can change data. The skills prefer tools that only read, and ask you before a test that could write, send or delete.
 - When you ask for an end-user guide, it downloads the Dtwo logo from `www.dtwo.ai`, and product logos from `docs.dtwo.ai` if you want them. It then writes the guide to a file and uses the Chrome or Chromium already on your computer to turn it into a PDF.
 - For a gateway you host yourself, it gives you the files and commands. You save the files and run the commands.
 

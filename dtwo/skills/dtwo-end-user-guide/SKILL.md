@@ -238,6 +238,8 @@ Offer the `.mcp.json` form as an alternative if the user prefers a file:
 }
 ```
 
+For a custom identity provider, add `"oauth": { "clientId": "<CLIENT_ID>", "callbackPort": <PORT> }` next to `url`, with the port as a number.
+
 ### Claude Code — org already configured (3 steps)
 
 1. **Open Claude Code** — {NAME} is already set up by your organization. There's nothing to install.
@@ -287,8 +289,10 @@ url = "{URL}"
 [mcp_servers.{NAME}.oauth]
 client_id = "<CLIENT_ID>"
 callback_port = <port>
-callback_url = "http://127.0.0.1:<port>/callback"
 ```
+
+Tell the administrator, not the reader, that the redirect URI registered for Codex must be `http://127.0.0.1:<port>/callback/<callback id>`.
+Codex derives the id from the gateway URL, so each gateway needs its own. The steps to find it are at `https://docs.dtwo.ai/docs/register-codex-entra` and `https://docs.dtwo.ai/docs/register-codex-okta`.
 
 ### Antigravity (3 steps + URL bar)
 
