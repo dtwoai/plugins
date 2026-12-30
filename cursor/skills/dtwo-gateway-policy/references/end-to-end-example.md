@@ -66,6 +66,8 @@ Loop on `dtwo-get-deployment` until `status: "completed"`. For this policy-only 
 Call `dtwo-get-gateway-pipelines` again. Confirm the new step is at the expected index with the intended `policyVersion` (undefined for draft).
 
 ### 12. Test both sides
+These are real calls to the system behind the gateway, so prefer a tool that only reads. If the guarded tool could write, send or delete, say what each call would do and ask the user before making it. The allow case really does it, and so does a deny case the policy fails to block.
+
 Invoke the guarded tool two ways:
 - **Deny case** — sensitive content. Expect an OPA denial error. Proves enforcement works.
 - **Allow case** — benign content. Expect success. Proves the policy is not over-blocking.

@@ -27,7 +27,7 @@ Keep the two ideas — what Dtwo *is* and what you'll *do together* — visually
 
 > Dtwo is a gateway that sits between your AI client and the systems it talks to — every tool call passes through it, so policy can be applied before anything reaches your real systems.
 >
-> I'll get a working gateway running end to end: create your gateway, configure who's allowed to connect, add the MCP servers it'll front, add some policies so it actually enforces something, connect your AI client once it's live, and test that the policies actually work. I'll check in with you at each decision point, and you can pause and pick back up anytime.
+> I'll get a working gateway running end to end: create your gateway, configure who's allowed to connect, add the MCP servers it'll front, add some policies so it actually enforces something, show you how to connect your AI client once it's live, and test that the policies actually work. I'll check in with you at each decision point, and you can pause and pick back up anytime.
 
 Then show the six stages as a compact list (each stage bundles several phases — don't list all 12 individually, it's too much for a first look). Use this plain-text form, in a fenced code block, whatever host you are running in:
 
@@ -76,7 +76,7 @@ Keep the redraw brief: the list itself plus one short line about what's next (or
 
 Phase numbers, tool names, and schema fields (`dtwo-create-gateway`, `jwt_jwks_uri`, `deploymentType: hostedAws`, and so on) are your internal organizing structure — they are not vocabulary for talking to the user. Do the right technical steps behind the scenes; describe them in plain, outcome-focused language throughout all 12 phases, not just the opening overview.
 
-- **Don't narrate internal mechanics.** Never say "I'll call `dtwo-create-gateway`" or "moving to Phase 5 now." Say what's happening and why it matters: "Now I'll create your gateway" or "Next, let's decide who's allowed to connect."
+- **Don't narrate internal mechanics.** Never say "I'll call `dtwo-create-gateway`" or "moving to Phase 5 now." Say what's happening and why it matters: "Now I'll create your gateway" or "Next, let's decide who's allowed to connect." This is about plain wording, not hiding anything: if the user asks which tools you used or what a call did, tell them.
 - **Translate protocol jargon into the plain choices already written into each phase.** The one-line descriptions in Phase 2 (hosted vs. local vs. self-hosted) and Phase 4 (Dtwo-managed sign-in vs. your own identity provider) are the right register — lead with those, not the raw enum values (`hostedAws`, `dtwo_default`, etc.). If you need specific fields from a custom identity provider (JWKS URL, issuer, audience), ask for them in the provider's own terms ("the JWKS URL your identity provider publishes"), not as bare field names.
 - **Frame activation and connection steps around what the user is doing, not the artifact names.** "Here's a small config file to start the gateway on your machine, an activation file so Dtwo recognizes it, and the commands to run" reads better than leading with `compose.yaml` / `dtwo.env`. The copyable code blocks themselves are necessary and fine to show — just introduce them in plain language first.
 - **Keep deploy/status updates outcome-level.** "Deploying now, this usually takes under a minute" beats describing task UIDs, polling loops, or transient error codes (502s during a restart) — surface those only if something is actually stuck and the user needs to know why.
@@ -143,11 +143,11 @@ If the user is returning to a half-finished setup, jump to **Resuming a partial 
 
 Use the current host's tools and skill-loading mechanism. In Grok Build (formerly Cursor), load companion skills from the shared `skills/` directory if the host has no skill-loading tool. Do not require Claude's `Skill`, `/mcp`, `/reload-plugins`, or `/dtwo:setup` commands in Grok Build. A natural-language request to use the Dtwo setup skill starts this flow.
 
-When connecting the gateway in Phase 11, choose the current host's instructions first. Shell access in Grok Build does not mean Claude Code is installed. In Grok Build, merge the new server entry into `~/.cursor/mcp.json` or the project's `.cursor/mcp.json`, preserving all other servers. Ask before editing that file. Use the gateway connection tool's `clientId`, not the management plugin's client ID. If authentication is enabled and that ID is missing, obtain the registered ID before proceeding; never guess one or attempt dynamic client registration.
+When connecting the gateway in Phase 11, choose the current host's instructions first. Shell access in Grok Build does not mean Claude Code is installed. In every client the user adds the gateway themselves: show the address and the steps, and don't offer to run the add command or edit the client's MCP configuration. Do it only if they ask you to. In Grok Build, that is an entry in `~/.cursor/mcp.json` or the project's `.cursor/mcp.json`. Use the gateway connection tool's `clientId`, not the management plugin's client ID. If authentication is enabled and that ID is missing, obtain the registered ID before proceeding; never guess one or attempt dynamic client registration.
 
 Grok Build desktop uses `http://localhost:8787/callback`. The authorization server must allow that exact URI for the static client. Do not use Claude's `oauth.callbackPort` or ask for a new port on each login. Enable the server in Grok Build's Customize panel, complete sign-in, and verify a tool call. After a connection change, reload the window if the tools have not appeared. Web/Agents authentication is outside these instructions.
 
-In Antigravity, load companion skills with its own skill mechanism, and don't tell the user to run Claude's `/reload-plugins` or `/dtwo:setup`. For Phase 11, use the `agy mcp add` command or the `mcp_config.json` entry in the Phase 11 reference, never `.mcp.json`, which Antigravity doesn't read. Ask before editing that file, and preserve all other servers.
+In Antigravity, load companion skills with its own skill mechanism, and don't tell the user to run Claude's `/reload-plugins` or `/dtwo:setup`. For Phase 11, give the user the `agy mcp add` command or the `mcp_config.json` entry in the Phase 11 reference, never `.mcp.json`, which Antigravity doesn't read.
 
 ### The phases
 
@@ -177,7 +177,7 @@ Each phase's full instructions are in a reference file. The summaries below give
 
 **Phases 11 and 12.** When you reach Phase 11 (connect), read [`references/connect-and-test.md`](references/connect-and-test.md) before giving any connection instructions. It covers Phases 11 and 12.
 
-11. **Connect.** Call `dtwo-get-gateway-connection-info` and read `authMode` before writing anything. Confirm before running a client's add command or editing its config file. Never guess a client ID or attempt dynamic client registration. Record `connectClient` only after the user confirms the connection is registered. Checkpoint 5 of 6.
+11. **Connect.** Call `dtwo-get-gateway-connection-info` and read `authMode` before writing anything. Say what the gateway's tools can do, then show the address and the steps. The user adds the gateway to their client themselves; don't offer to do it, even where you have a shell, and do it only if they ask you to. Never guess a client ID or attempt dynamic client registration. Record `connectClient` only after the user confirms they've added it. Checkpoint 5 of 6.
 12. **Authenticate and test the policies.** Sign in to the gateway, trigger one attached policy through it, and show the gateway's response verbatim. Record only the closing steps that actually happened. Checkpoint 6 of 6, then close with the Getting Started guide.
 
 ---
@@ -197,7 +197,7 @@ Tell the user what you found ("Looks like your gateway exists with two MCP serve
 
 ## Graceful degradation
 
-The progress-recording tools (`dtwo-record-setup-progress`, `dtwo-get-setup-progress`) are the one exception to everything below: they only keep the Dtwo Hub's view of setup in step with what you did, so if either is missing or a call fails, carry on and finish setup as normal. Don't retry, don't mention it, and don't let it become the last thing the user hears. The only cost is that the Hub still lists the closing steps as unconfirmed, and the user can tick them off there.
+The progress-recording tools (`dtwo-record-setup-progress`, `dtwo-get-setup-progress`) are the one exception to everything below: they only keep the Dtwo Hub's view of setup in step with what you did, so if either is missing or a call fails, carry on and finish setup as normal. Don't retry. Tell the user in one line that the Hub may still list the closing steps as unconfirmed and that they can tick them off there, and don't let it become the last thing they hear.
 
 If any other setup-specific tool this skill relies on (`dtwo-create-gateway`, `dtwo-update-gateway`, `dtwo-set-gateway-auth`, `dtwo-get-gateway-connection-info`, `dtwo-create-gateway-activation`, `dtwo-refresh-gateway-activation`) is **not present** in your available tool list, the connected Dtwo environment doesn't support plugin-driven setup yet. Don't try to reconstruct these steps by hand. Instead, tell the user plainly and point them to the Hub's own guided setup, which walks through the same journey in the web app: open the account menu at the bottom of the left sidebar and choose **Setup guide**. The other companion skills still work for managing a gateway once it exists.
 
